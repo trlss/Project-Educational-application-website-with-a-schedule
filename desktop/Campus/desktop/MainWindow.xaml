@@ -1,0 +1,205 @@
+<Window x:Class="Campus.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Кампус   •   JornalSW" Background="#F4F9FC" Width="1456" Height="939"
+ MinWidth="880" MinHeight="600" WindowStartupLocation="CenterScreen"
+ FontFamily="pack://application:,,,/Fonts/#Inter, Segoe UI" FontSize="14" Foreground="#0E2238"
+ TextOptions.TextFormattingMode="Ideal" SnapsToDevicePixels="True">
+ <Window.Resources>
+  <ControlTemplate x:Key="TabButton" TargetType="Button">
+   <Border Background="Transparent">
+    <ContentPresenter x:Name="Label" VerticalAlignment="Center"/>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True">
+     <Setter TargetName="Label" Property="Opacity" Value=".72"/>
+    </Trigger>
+    <Trigger Property="IsPressed" Value="True">
+     <Setter TargetName="Label" Property="Opacity" Value=".54"/>
+    </Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style TargetType="ScrollBar">
+   <Setter Property="Width" Value="10"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ScrollBar">
+      <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+       <Track.DecreaseRepeatButton>
+        <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
+       </Track.DecreaseRepeatButton>
+       <Track.Thumb>
+        <Thumb MinHeight="30">
+         <Thumb.Template>
+          <ControlTemplate TargetType="Thumb">
+           <Border Margin="2,4" CornerRadius="5" Background="#BCD6EA"/>
+          </ControlTemplate>
+         </Thumb.Template>
+        </Thumb>
+       </Track.Thumb>
+       <Track.IncreaseRepeatButton>
+        <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
+       </Track.IncreaseRepeatButton>
+      </Track>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="Height" Value="46"/>
+   <Setter Property="ItemContainerStyle">
+    <Setter.Value>
+     <Style TargetType="ComboBoxItem">
+      <Setter Property="Padding" Value="12,9"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+     </Style>
+    </Setter.Value>
+   </Setter>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ComboBox">
+      <Grid>
+       <ToggleButton IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}" Cursor="Hand" Focusable="False">
+        <ToggleButton.Template>
+         <ControlTemplate TargetType="ToggleButton">
+          <Border CornerRadius="12" Background="White" BorderThickness="1.4" BorderBrush="#C8DFEF">
+           <Path Data="M0 0 L5 5 L10 0" Stroke="#006BB9" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="13"/>
+          </Border>
+         </ControlTemplate>
+        </ToggleButton.Template>
+       </ToggleButton>
+       <TextBlock Text="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="13,0,33,0" FontWeight="SemiBold"/>
+       <Popup Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}">
+        <Border Background="White" Padding="5" CornerRadius="12" BorderBrush="#BDDBF2" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+         <ScrollViewer MaxHeight="270" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+        </Border>
+       </Popup>
+      </Grid>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <ControlTemplate x:Key="SearchInput" TargetType="TextBox">
+   <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+  </ControlTemplate>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="HorizontalContentAlignment" Value="Center"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border CornerRadius="{TemplateBinding Tag}" BorderThickness="{TemplateBinding BorderThickness}"
+              BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+       <Grid>
+        <ContentPresenter Margin="{TemplateBinding Padding}"
+                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+        <Border x:Name="Tint" CornerRadius="{TemplateBinding Tag}" IsHitTestVisible="False"/>
+        <Border x:Name="Focus" CornerRadius="{TemplateBinding Tag}" IsHitTestVisible="False"/>
+       </Grid>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Tint" Property="Background" Value="#190587DE"/>
+       </Trigger>
+       <MultiTrigger>
+        <MultiTrigger.Conditions>
+         <Condition Property="IsMouseOver" Value="True"/>
+         <Condition Property="Background" Value="#0C7BBF"/>
+        </MultiTrigger.Conditions>
+        <Setter TargetName="Tint" Property="Background" Value="#1B003464"/>
+       </MultiTrigger>
+       <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Tint" Property="Background" Value="#26003975"/>
+       </Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter TargetName="Focus" Property="BorderBrush" Value="#50BCFF"/>
+        <Setter TargetName="Focus" Property="BorderThickness" Value="2"/>
+       </Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".53"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <ControlTemplate x:Key="Input" TargetType="Control">
+   <Border x:Name="Shell" Background="White" BorderBrush="#C8DFEF" BorderThickness="1.4"
+           CornerRadius="14" Padding="16,0,42,0">
+    <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+     <Setter TargetName="Shell" Property="BorderBrush" Value="#0087EE"/>
+    </Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style TargetType="TextBox">
+   <Setter Property="Template" Value="{StaticResource Input}"/>
+   <Setter Property="Height" Value="46"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="CaretBrush" Value="#007CD2"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style TargetType="PasswordBox">
+   <Setter Property="Template" Value="{StaticResource Input}"/>
+   <Setter Property="Height" Value="46"/>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="CheckBox">
+      <DockPanel>
+       <Border x:Name="Box" Width="19" Height="19" Background="White" CornerRadius="5"
+               BorderBrush="#B5CEE3" BorderThickness="1.3" Margin="0,0,9,0">
+        <Path x:Name="Tick" Data="M0,5 L4,9 11,1" Stroke="Transparent" StrokeThickness="2"
+              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       </Border>
+       <ContentPresenter VerticalAlignment="Center"/>
+      </DockPanel>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Box" Property="Background" Value="#0C7BBF"/>
+        <Setter TargetName="Box" Property="BorderBrush" Value="#0C7BBF"/>
+        <Setter TargetName="Tick" Property="Stroke" Value="White"/>
+       </Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#0087EE"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Switch" TargetType="CheckBox">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="CheckBox">
+      <Border x:Name="Track" Background="#C4D5E3" Width="44" Height="26" CornerRadius="12">
+       <Ellipse x:Name="Knob" Fill="White" Width="20" Height="20" Margin="3" HorizontalAlignment="Left"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Track" Property="Background" Value="#0C7BBF"/>
+        <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+       </Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="Opacity" Value=".8"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </Window.Resources>
+ <Grid Background="#F4F9FC" x:Name="Viewport" ClipToBounds="True">
+  <Grid x:Name="Surface" HorizontalAlignment="Center" VerticalAlignment="Top">
+   <Grid.LayoutTransform><ScaleTransform x:Name="Scale"/></Grid.LayoutTransform>
+   <ContentControl x:Name="Page" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+   <Border x:Name="Shade" Background="#700A223D" Visibility="Collapsed">
+    <Border x:Name="Dialog" CornerRadius="26" Background="White" Padding="28"
+            HorizontalAlignment="Center" VerticalAlignment="Center" Width="600"/>
+   </Border>
+   <Border x:Name="Toast" Background="#102F50" CornerRadius="15" HorizontalAlignment="Center"
+           VerticalAlignment="Bottom" Margin="18" Padding="24,15" Visibility="Collapsed" MaxWidth="830"/>
+  </Grid>
+ </Grid>
+</Window>
