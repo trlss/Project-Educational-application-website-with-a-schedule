@@ -47,29 +47,36 @@ public partial class MainWindow
     {
         bool canMark = Teacher && lesson.Teacher == me.Name || Planner;
         var rows = V(T($"{lesson.Day:dd MMMM} · {lesson.Group} · {lesson.Subject}", 16, Muted), Gap(16));
-        var fields = new List<(string Name, ComboBox Mark, TextBox Comment)>();
+        var fields = new List<(string Name, ComboBox Mark, ComboBox Presence, TextBox Comment)>();
         foreach (var p in db.Students.Where(p => p.Group == lesson.Group && Schedule.Matches(lesson.Subgroup, p.Subgroup)))
         {
             var grade = db.Marks.Find(x => x.LessonId == lesson.Id && x.Student == p.Name);
-            var mark = Choice(["—", "Присутствует", "Н", "Уважительная", "2", "3", "4", "5", "Зачёт", "Незачёт"], grade?.Value);
+            var mark = Choice(["—", "2", "3", "4", "5", "Зачёт", "Незачёт"], IsScore(grade?.Value) ? grade!.Value : "—");
+            var presence = Choice(["—", "Пришёл", "Опоздал", "Не пришёл", "Уважительная"], AttendanceValue(grade));
             var comment = Entry(grade?.Comment ?? "");
-            mark.IsEnabled = comment.IsEnabled = canMark;
-            fields.Add((p.Name, mark, comment));
-            rows.Children.Add(Col((205, T(p.Name, 14, Ink, 700)), (180, mark.MarginOf(0, 0, 12)), (-1, comment)).MarginOf(0, 0, 0, 9));
+            mark.IsEnabled = presence.IsEnabled = comment.IsEnabled = canMark;
+            fields.Add((p.Name, mark, presence, comment));
+            rows.Children.Add(Col((205, T(p.Name, 14, Ink, 700)), (100, mark.MarginOf(0, 0, 10)), (146, presence.MarginOf(0, 0, 10)), (-1, comment)).MarginOf(0, 0, 0, 9));
         }
         if (!fields.Any()) rows.Children.Add(T("В этой группе нет студентов в справочнике.", 14, Muted));
+        var counts = T("", 14, Blue, 700);
+        void Count() => counts.Text = $"Пришли  {fields.Count(f => (string?)f.Presence.SelectedItem == "Пришёл")}     Опоздали  {fields.Count(f => (string?)f.Presence.SelectedItem == "Опоздал")}     Отсутствуют  {fields.Count(f => (string?)f.Presence.SelectedItem == "Не пришёл")}";
+        Count();
+        foreach (var f in fields) f.Presence.SelectionChanged += (_, _) => Count();
+        rows.Children.Insert(2, Between(counts, canMark ? Soft("Отметить всех", () => { foreach (var f in fields) f.Presence.SelectedItem = "Пришёл"; }) : Gap(0)));
+        rows.Children.Insert(3, Card(Col((205, T("Студент", 13, Muted)), (100, T("Оценка", 13, Muted)), (146, T("Присутствие", 13, Muted)), (-1, T("Комментарий", 13, Muted))), 10, 4));
         var done = new CheckBox { Content = "Занятие проведено · 2 академических часа", IsChecked = db.Completed.Contains(lesson.Id), IsEnabled = canMark };
         rows.Children.Add(done.MarginOf(0, 17, 0, 17));
         if (canMark) rows.Children.Add(Btn("Сохранить журнал", () =>
         {
             if (done.IsChecked == true && lesson.Day > today) { Say("Будущее занятие нельзя отметить проведённым"); return; }
-            if (done.IsChecked != true && fields.Any(f => f.Mark.Text != "—" || f.Comment.Text != "")) { Say("Для внесения оценок отметьте занятие проведённым"); return; }
+            if (done.IsChecked != true && fields.Any(f => f.Mark.Text != "—" || f.Presence.Text != "—" || f.Comment.Text != "")) { Say("Для внесения оценок отметьте занятие проведённым"); return; }
             db.Marks.RemoveAll(g => g.LessonId == lesson.Id);
             db.Completed.Remove(lesson.Id);
             if (done.IsChecked == true)
             {
                 db.Completed.Add(lesson.Id);
-                foreach (var f in fields) db.Marks.Add(new(lesson.Id, f.Name, f.Mark.Text, f.Comment.Text));
+                foreach (var f in fields) db.Marks.Add(new(lesson.Id, f.Name, f.Mark.Text, f.Comment.Text, f.Presence.Text));
             }
             Save("Журнал · " + lesson.Subject + " · " + lesson.Group); Dismiss(); Render(); Say("Журнал сохранён");
         }));

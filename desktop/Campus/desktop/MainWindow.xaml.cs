@@ -154,6 +154,9 @@ public partial class MainWindow : Window
                 "Отчёты" when Staff => Reports(),
                 "Версии" when Staff => Versions(),
                 "Журнал" when !Guest => Journal(),
+                "Учёба" when Learner => StudyScreen(false),
+                "Оценки" when Learner => StudyScreen(true),
+                "Домашние задания" when !Guest => HomeworkPage(),
                 _ => Missing()
             })
         };
@@ -171,14 +174,16 @@ public partial class MainWindow : Window
         var nav = V(Brand().MarginOf(9, 11, 0, 45), T("МЕНЮ", 11, Muted, 700).MarginOf(11, 0, 0, 10));
         void Add(string name, string icon)
         {
-            bool active = name == page || name == "События" && page is "Карточка" or "Готово";
+            bool active = name == page || name == "Учёба" && page == "Оценки" || name == "События" && page is "Карточка" or "Готово";
             var color = active ? "#0B5FA5" : "#33475B";
             var line = Col((32, Icon(icon, 20, color)), (-1, T(name, 15, color, active ? 600 : 500).MarginOf(4)));
             FrameworkElement item = name == "События" ? Between(line, Badge(db.Events.Count.ToString(), "#DDEDF8", Ink, 11)) : line;
             nav.Children.Add(Tap(item, () => Go(name), active ? Pale : Clear, 13, Clear, 9).HeightOf(46).MarginOf(0, 0, 0, 4));
         }
         Add("Главная", HomeIcon); Add("Расписание", CalendarIcon); Add("События", EventIcon); Add("Отделения", Apps);
+        if (Learner) Add("Учёба", UI.Book);
         if (Staff || Teacher || me.Role == "Куратор") Add("Журнал", UI.Book);
+        if (!Guest) Add("Домашние задания", Flag);
         if (Staff)
         {
             nav.Children.Add(Rule());

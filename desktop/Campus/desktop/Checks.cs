@@ -148,15 +148,52 @@ public partial class MainWindow
                 db.Live.Any(x => x.Teacher == "Елена Петрова"), "Независимые профили, смена ФИО, почты и фотографии");
             var lesson = db.Live.First(x => x.Group == "ДИ-31" && x.Teacher == me.Name && x.Day <= today);
             Attendance(lesson); UpdateLayout();
-            Walk(Dialog).OfType<ComboBox>().First().SelectedItem = "5";
+            var entries = Walk(Dialog).OfType<ComboBox>().ToArray();
+            entries[0].SelectedItem = "5";
+            entries[1].SelectedItem = "Опоздал";
+            await Capture("attendance");
             Walk(Dialog).OfType<CheckBox>().Single().IsChecked = true;
             Walk(Dialog).OfType<Button>().Single(b => Walk(b).OfType<TextBlock>().Any(x => x.Text == "Сохранить журнал"))
                 .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert(db.Completed.Contains(lesson.Id) && db.Marks.Any(x => x.Value == "5"), "Ввод оценки и учёт фактически проведённой пары");
+            Assert(db.Completed.Contains(lesson.Id) && gateway.Load().Marks.Any(x => x.Value == "5" && x.Presence == "Опоздал"), "Ввод оценки и учёт фактически проведённой пары");
+            Button ActionButton(string caption) => Walk(Dialog).OfType<Button>().Single(b =>
+                Walk(b).OfType<TextBlock>().Any(x => x.Text == caption));
+            void Click(string caption)
+            {
+                UpdateLayout();
+                ActionButton(caption).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
+            Deadlines();
+            await Capture("teacher-homework");
+            EditAssignment(null);
+            Click("Опубликовать");
+            Assert(!db.Assignments.Any(x => x.Author == me.Name && x.Title == ""), "Пустая форма не публикуется");
+            var boxes = Walk(Dialog).OfType<TextBox>().ToArray();
+            boxes[0].Text = "Проверочное задание";
+            Walk(Dialog).OfType<ComboBox>().Single().SelectedItem = "ДИ-31";
+            boxes[1].Text = lesson.Subject; boxes[2].Text = "Обосновать выбор компонентов";
+            Click("Опубликовать");
+            var task = gateway.Load().Assignments.Single(x => x.Title == "Проверочное задание");
+            Enter(db.Accounts[0]);
+            Go("Учёба"); await Capture("study");
+            Go("Оценки"); await Capture("grades");
+            Deadlines(); await Capture("homework");
+            OpenHomework(task); UpdateLayout();
+            Walk(Dialog).OfType<TextBox>().Single().Text = "Готовый ответ";
+            Click("Сдать задание");
+            Assert(gateway.Load().Submissions.Any(x => x.TaskId == task.Id && x.Answer == "Готовый ответ"), "Ответ студента сохраняется");
+            Enter(db.Accounts[1]);
+            var answer = db.Submissions.Single(x => x.TaskId == task.Id);
+            ReviewHomework(task, answer, db.Accounts[0].Name); UpdateLayout();
+            var review = Walk(Dialog).OfType<TextBox>().ToArray();
+            review[0].Text = "4"; review[1].Text = "Добавить пример";
+            Click("Сохранить оценку");
+            Assert(gateway.Load().Submissions.Any(x => x.TaskId == task.Id && x.Points == 4 && x.Feedback == "Добавить пример"),
+                "Проверка ДЗ и обратная связь сохраняются");
             Width = 1024; Height = 700;
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             Enter(db.Accounts[0]);
-            foreach (string screen in new[] { "Главная", "Расписание", "События", "Профиль", "Уведомления", "Вход" })
+            foreach (string screen in new[] { "Главная", "Расписание", "События", "Профиль", "Уведомления", "Учёба", "Оценки", "Домашние задания", "Вход" })
             { Go(screen); await Capture("small-" + screen); }
             Go("Расписание"); VerifyCalendar();
             Go("События"); showAll = true; Render(); VerifyEvents();

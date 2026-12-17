@@ -30,8 +30,9 @@ public record Audit(DateTime At, string Author, string Text);
 public record Settings(int MaxDaily = 4, int Gap = 4, int Overload = 5, int Late = 3,
     int Repeat = 2, int Pairing = 3, int Span = 2, int Tolerance = 0);
 public record Delivery(string To, string Channel, string Text);
-public record Grade(string LessonId, string Student, string Value, string Comment);
-public record Assignment(string Group, string Author, string Title, DateTime DueAt, string Details);
+public record Grade(string LessonId, string Student, string Value, string Comment, string? Presence = null);
+public record Assignment(string Group, string Author, string Title, DateTime DueAt, string Details, string Subject = "", int MaxPoints = 5, string Id = "", string AttachmentName = "", string AttachmentKey = "");
+public record HomeworkSubmission(string TaskId, string StudentEmail, string Answer, DateTime At, int? Points = null, string Feedback = "");
 public record Pupil(string Group, string Name, string Subgroup);
 
 public class College
@@ -57,6 +58,7 @@ public class College
     public List<Delivery> Outbox { get; set; } = [];
     public List<string> Completed { get; set; } = [];
     public List<Assignment> Assignments { get; set; } = [];
+    public List<HomeworkSubmission> Submissions { get; set; } = [];
     public List<Grade> Marks { get; set; } = [];
     public Settings Rules { get; set; } = new();
     public int Sequence { get; set; } = 417;
