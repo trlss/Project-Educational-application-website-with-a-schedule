@@ -1,0 +1,1062 @@
+openapi: 3.0.3
+info:
+  title: Кампус API
+  version: 0.2.0
+  description: Мобильный API JornalSW. Гостю доступны общегрупповые занятия, отделения
+    и события. Календарные даты относятся к Europe/Moscow. Сервер использует демонстрационные
+    данные.
+servers:
+- url: http://localhost:5080/api/v1
+tags:
+- name: Авторизация
+- name: Расписание
+- name: События
+- name: Записи
+- name: Профиль
+- name: Уведомления
+security:
+- bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags:
+      - Авторизация
+      operationId: login
+      summary: Получить токен по учебной почте и паролю
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          description: Некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/logout:
+    post:
+      tags:
+      - Авторизация
+      operationId: logout
+      summary: Завершить текущую сессию
+      description: После вызова текущий токен становится недействительным.
+      responses:
+        '204':
+          description: Операция выполнена. Тело ответа отсутствует.
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /departments:
+    get:
+      tags:
+      - Расписание
+      operationId: listDepartments
+      summary: Получить список отделений
+      security: []
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Department'
+  /schedule:
+    get:
+      tags:
+      - Расписание
+      operationId: listLessons
+      summary: Получить занятия на день или неделю
+      description: Публикация. Студент видит свою группу и подгруппу, родитель — расписание
+        ребёнка, куратор — свою группу, преподаватель — свои пары. Гостю доступны
+        общегрупповые занятия без ФИО и закрытой ссылки.
+      security:
+      - {}
+      - bearerAuth: []
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+        description: Начальная дата включительно.
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+        description: Конечная дата включительно. Должна быть не раньше from и не более
+          чем на 30 дней позже.
+      - name: departmentId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: Отделение.
+      - name: group
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Учебная группа.
+      - name: teacher
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Имя преподавателя.
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Lesson'
+        '400':
+          description: Некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Недействительный токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/deadlines:
+    get:
+      tags:
+      - Расписание
+      operationId: listDeadlines
+      summary: Получить дедлайны для личного кабинета
+      description: Возвращает дедлайны текущего пользователя по сроку сдачи от ближайшего
+        к дальнему.
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+        description: Начальная дата включительно.
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+        description: Конечная дата включительно. Должна быть не раньше from и не более
+          чем на 30 дней позже.
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Deadline'
+        '400':
+          description: Некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /events:
+    get:
+      tags:
+      - События
+      operationId: listEvents
+      summary: Найти события и мастер-классы
+      description: Сортировка по началу события и идентификатору. При пустой выдаче
+        возвращается 200 с пустым items.
+      security: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 120
+        description: Подстрока в названии, описании или имени ведущего.
+      - name: departmentId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: Отделение.
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - masterclass
+          - workshop
+          - talk
+          - consultation
+        description: Тип события.
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+        description: Начальная дата включительно.
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+        description: Конечная дата включительно.
+      - name: hasSeats
+        in: query
+        required: false
+        schema:
+          type: boolean
+        description: При true показать только события со свободными местами, открытые
+          для записи.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        description: Число записей на страницу.
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Значение nextCursor из предыдущего ответа при тех же фильтрах.
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventPage'
+        '400':
+          description: Некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /events/{eventId}:
+    parameters:
+    - name: eventId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      tags:
+      - События
+      operationId: getEvent
+      summary: Открыть карточку события
+      security: []
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+        '400':
+          description: Некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ресурс не найден или недоступен пользователю.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /events/{eventId}/bookings:
+    parameters:
+    - name: eventId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      tags:
+      - Записи
+      operationId: createBooking
+      summary: Записаться на событие
+      description: Сервер резервирует место атомарно. На одно событие допускается
+        одна запись на пользователя. 409 возвращает код event_full, booking_exists
+        или event_closed. После booking_exists существующую запись можно найти через
+        GET /me/bookings.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+      responses:
+        '201':
+          description: Ресурс создан.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          description: Некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ресурс не найден или недоступен пользователю.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Конфликт с текущим состоянием ресурса.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Запись доступна только студенту.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/bookings:
+    get:
+      tags:
+      - Записи
+      operationId: listBookings
+      summary: Получить мои записи на события
+      description: Записи отсортированы по времени создания от новых к старым.
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        description: Число записей на страницу.
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Значение nextCursor из предыдущего ответа при тех же фильтрах.
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingPage'
+        '400':
+          description: Некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me:
+    get:
+      tags:
+      - Профиль
+      operationId: getProfile
+      summary: Открыть профиль текущего пользователя
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      tags:
+      - Профиль
+      operationId: updateProfile
+      summary: Изменить имя или учебную почту
+      description: Передаются только изменяемые поля. Если адрес уже занят, возвращается
+        409 с кодом email_in_use.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          description: Некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Конфликт с текущим состоянием ресурса.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/notification-settings:
+    get:
+      tags:
+      - Уведомления
+      operationId: getNotificationSettings
+      summary: Получить настройки уведомлений
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags:
+      - Уведомления
+      operationId: replaceNotificationSettings
+      summary: Сохранить настройки уведомлений
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationSettings'
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+        '400':
+          description: Некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/notifications:
+    get:
+      tags:
+      - Уведомления
+      operationId: listNotifications
+      summary: Получить уведомления
+      description: Сортировка от новых к старым. Для непрочитанных уведомлений readAt
+        равен null.
+      parameters:
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - schedule
+          - event
+          - deadline
+          - message
+        description: Категория.
+      - name: unread
+        in: query
+        required: false
+        schema:
+          type: boolean
+        description: При true показать только непрочитанные.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        description: Число записей на страницу.
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Значение nextCursor из предыдущего ответа при тех же фильтрах.
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+        '400':
+          description: Некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/notifications/{notificationId}/read:
+    parameters:
+    - name: notificationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    put:
+      tags:
+      - Уведомления
+      operationId: markNotificationRead
+      summary: Отметить уведомление прочитанным
+      description: Повторный вызов сохраняет исходное время прочтения.
+      responses:
+        '204':
+          description: Операция выполнена. Тело ответа отсутствует.
+        '400':
+          description: Некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ресурс не найден или недоступен пользователю.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/notifications/read-all:
+    post:
+      tags:
+      - Уведомления
+      operationId: markAllNotificationsRead
+      summary: Отметить все текущие уведомления прочитанными
+      description: 'Повторный вызов возвращает updatedCount: 0, если новых уведомлений
+        ещё нет.'
+      responses:
+        '200':
+          description: Операция выполнена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadResult'
+        '401':
+          description: Требуется действующий токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/bookings/{bookingId}:
+    delete:
+      tags:
+      - Записи
+      operationId: cancelBooking
+      summary: Отменить свою запись
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Запись отменена.
+        '401':
+          description: Требуется токен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Запись не найдена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          example: event_full
+        message:
+          type: string
+          example: Свободных мест больше нет.
+      required:
+      - code
+      - message
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 1
+          writeOnly: true
+      required:
+      - email
+      - password
+    Session:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          enum:
+          - Bearer
+        expiresIn:
+          type: integer
+          minimum: 1
+          description: Срок действия токена в секундах.
+      required:
+      - accessToken
+      - tokenType
+      - expiresIn
+    Department:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+      required:
+      - id
+      - name
+    Lesson:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        departmentId:
+          type: string
+          format: uuid
+        group:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+          enum:
+          - lecture
+          - practice
+          - seminar
+          - project
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        room:
+          type: string
+          nullable: true
+        teacher:
+          type: string
+        subgroup:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+          - scheduled
+          - online
+          - cancelled
+          - substituted
+        meetingUrl:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - id
+      - departmentId
+      - group
+      - title
+      - type
+      - startsAt
+      - endsAt
+      - status
+    Deadline:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        dueAt:
+          type: string
+          format: date-time
+        departmentId:
+          type: string
+          format: uuid
+      required:
+      - id
+      - title
+      - dueAt
+      - departmentId
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        departmentId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        type:
+          type: string
+          enum:
+          - masterclass
+          - workshop
+          - talk
+          - consultation
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        venue:
+          type: string
+        speaker:
+          type: string
+        capacity:
+          type: integer
+          minimum: 0
+        availableSeats:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum:
+          - scheduled
+          - cancelled
+          - completed
+      required:
+      - id
+      - departmentId
+      - title
+      - type
+      - startsAt
+      - endsAt
+      - venue
+      - capacity
+      - availableSeats
+      - status
+    EventDetail:
+      allOf:
+      - $ref: '#/components/schemas/Event'
+      - type: object
+        properties:
+          description:
+            type: string
+          outcomes:
+            type: array
+            items:
+              type: string
+          audience:
+            type: array
+            items:
+              type: string
+        required:
+        - description
+        - outcomes
+        - audience
+    BookingRequest:
+      type: object
+      properties:
+        remindBeforeStart:
+          type: boolean
+          description: Отправить уведомление за час до начала, если до начала больше
+            часа.
+      required:
+      - remindBeforeStart
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        confirmationCode:
+          type: string
+          example: KMP-2026-0417
+        event:
+          $ref: '#/components/schemas/Event'
+        createdAt:
+          type: string
+          format: date-time
+        remindBeforeStart:
+          type: boolean
+      required:
+      - id
+      - confirmationCode
+      - event
+      - createdAt
+      - remindBeforeStart
+    Profile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        email:
+          type: string
+          format: email
+        group:
+          type: string
+          nullable: true
+        departmentId:
+          type: string
+          format: uuid
+          nullable: true
+        year:
+          type: integer
+          minimum: 1
+        role:
+          type: string
+          enum:
+          - student
+          - teacher
+          - parent
+          - curator
+          - dispatcher
+          - director
+      required:
+      - id
+      - displayName
+      - email
+      - role
+    ProfileUpdate:
+      type: object
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          format: email
+      minProperties: 1
+      additionalProperties: false
+    NotificationSettings:
+      type: object
+      properties:
+        schedule:
+          type: boolean
+        deadlines:
+          type: boolean
+        eventBookings:
+          type: boolean
+        departmentNews:
+          type: boolean
+        emailDigest:
+          type: boolean
+      required:
+      - schedule
+      - deadlines
+      - eventBookings
+      - departmentNews
+      - emailDigest
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - schedule
+          - event
+          - deadline
+          - message
+        title:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        readAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+      - type
+      - title
+      - message
+      - createdAt
+      - readAt
+    EventPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        nextCursor:
+          type: string
+          nullable: true
+          description: 'Курсор следующей страницы или null. Пустая выдача возвращается
+            с items: [].'
+      required:
+      - items
+      - nextCursor
+    BookingPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
+        nextCursor:
+          type: string
+          nullable: true
+          description: 'Курсор следующей страницы или null. Пустая выдача возвращается
+            с items: [].'
+      required:
+      - items
+      - nextCursor
+    NotificationPage:
+      allOf:
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/Notification'
+          nextCursor:
+            type: string
+            nullable: true
+            description: 'Курсор следующей страницы или null. Пустая выдача возвращается
+              с items: [].'
+        required:
+        - items
+        - nextCursor
+      - type: object
+        properties:
+          unreadCount:
+            type: integer
+            minimum: 0
+            description: Число непрочитанных уведомлений по всем категориям.
+        required:
+        - unreadCount
+    ReadResult:
+      type: object
+      properties:
+        updatedCount:
+          type: integer
+          minimum: 0
+      required:
+      - updatedCount
