@@ -1,0 +1,96 @@
+d1 planning/draft 200 "15" 1.05 0 0 [] None None
+2026-11-16 2027-03-14 5100
+d1 planning/preview 200 "15" 1.05 0 0 [] 5270 5270
+d1 planning/preview 200 "15" 3.91 3615 0 [] 5270 3636
+planning/preview 400 {"code":"invalid","message":"Проверьте данные запроса."}
+d1 planning/preview 200 "15" 0.87 0 0 [] 5270 5270
+d1 planning/preview 200 "15" 0.65 12 0 [] 5270 5246
+schedule?from=2026-12-01&to=2027-01-30 400 {"code":"invalid","message":"Проверьте данные запроса."}
+s1 schedule?from=2026-12-14&to=2026-12-20 200 15
+d1 planning/draft 200 "15" 0.54 0 0 [] None None
+planning/draft 403 {"code":"forbidden","message":"Недостаточно прав."}
+planning/preview 403 {"code":"forbidden","message":"Недостаточно прав."}
+d1 planning/preview 200 "15" 0.61 3 0 [] 5270 5278
+planning/apply 409 {"code":"schedule","message":"Занятие не найдено, закреплено или проведено"}
+planning/apply 403 {"code":"forbidden","message":"Недостаточно прав."}
+d1 planning/apply 200 "16" 0.72 3 0 [] 5270 5278
+planning/apply 412 {"code":"stale","message":"Обновите черновик."}
+d1 desktop/college 200 "16" 0.46 0 0 [] None None
+d1 desktop/college 200 "16" 0.49 0 0 [] None None
+d1 desktop/college 204 "17" 1.87 0 0 [] None None
+v1 desktop/college 200 "17" 0.49 0 0 [] None None
+v1 desktop/college 204 "18" 1.17 0 0 [] None None
+d1 desktop/college 200 "18" 0.39 0 0 [] None None
+d1 desktop/college 204 "19" 1.38 0 0 [] None None
+0
+d1 schedule?from=2026-12-21&to=2026-12-25 200 300
+d1 desktop/college 200 "19" 0.46 0 0 [] None None
+d1 desktop/college 204 "20" 0.7 0 0 [] None None
+d1 planning/preview 200 "20" 1.26 3899 0 [] 1243 3636
+d1 planning/apply 200 "21" 1.36 3899 0 [] 1243 3636
+d1 planning/preview 200 "21" 0.44 0 0 [] 3636 3636
+d1 desktop/college 200 "21" 0.57 0 0 [] None None
+d1 desktop/college 204 "22" 1.72 0 0 [] None None
+v1 desktop/college 200 "22" 0.47 0 0 [] None None
+v1 desktop/college 204 "23" 1.26 0 0 [] None None
+d1 desktop/college 200 "23" 0.49 0 0 [] None None
+d1 desktop/college 204 "24" 1.53 0 0 [] None None
+0
+s1 desktop/college 200 "24" 0.18 0 0 [] None None
+t1 desktop/college 200 "24" 0.18 0 0 [] None None
+t1 desktop/college 204 "25" 0.19 0 0 [] None None
+s1 desktop/college 200 "25" 0.17 0 0 [] None None
+p1 desktop/college 200 "25" 0.19 0 0 [] None None
+s2 desktop/college 200 "25" 0.16 0 0 [] None None
+s1 me/assignments/7a9464f0-933d-4da0-97a0-faf1f71c872d/submit 204 None 0.01 0 0 [] None None
+t1 desktop/college 200 "26" 0.18 0 0 [] None None
+desktop/college 400 {"code":"invalid","message":"Проверьте данные запроса."}
+t1 desktop/college 204 "27" 0.17 0 0 [] None None
+me/assignments/7a9464f0-933d-4da0-97a0-faf1f71c872d/submit 409 {"code":"conflict","message":"Данные изменились или операция недоступна."}
+p1 desktop/college 200 "27" 0.19 0 0 [] None None
+t1 desktop/college 200 "27" 0.18 0 0 [] None None
+t1 desktop/college 204 "28" 0.19 0 0 [] None None
+s1 events/3649a7e9-47b6-4082-ab9b-bd6bf890566b/bookings 201 None 0.03 0 0 [] None None
+events/3649a7e9-47b6-4082-ab9b-bd6bf890566b/bookings 409 {"code":"conflict","message":"Операция недоступна или запись уже существует."}
+s1 me/bookings/4dbe81dd-cf7e-4810-ae7d-a3b9f870f3df 204 None 0.01 0 0 [] None None
+s2 events/3649a7e9-47b6-4082-ab9b-bd6bf890566b/bookings 201 None 0.02 0 0 [] None None
+QA PASS
+t1 desktop/college 200 "31" 0.17 0 0 [] None None
+t1 desktop/college 204 "32" 0.63 0 0 [] None None
+t1 desktop/college 200 "32" 0.17 0 0 [] None None
+d1 planning/preview 200 "32" 0.47 0 0 [] 3636 3636
+d1 desktop/college 200 "32" 0.51 0 0 [] None None
+desktop/college 409 {"code":"conflict","message":"Данные изменились или операция недоступна."}
+s1 desktop/college 200 "32" 0.29 0 0 [] None None
+desktop/college 403 {"code":"forbidden","message":"Недостаточно прав."}
+s1 me 200 None 0.01 0 0 [] None None
+s1 me/notifications 200 None 0.02 0 0 [] None None
+s1 me/assignments 200 12
+s1 me/grades 200 61
+s1 me/submissions 200 8
+s1 me/deadlines?from=2026-12-14&to=2026-12-20 200 7
+s1 me/bookings 200 None 0.01 0 0 [] None None
+s1 events 200 None 0.01 0 0 [] None None
+s1 departments 200 3
+PROFILE PASS
+s1 me 200 None 0.0 0 0 [] None None
+s1 desktop/files 403
+t1 me 200 None 0.0 0 0 [] None None
+t1 desktop/college 200 "32" 0.2 0 0 [] None None
+t1 desktop/college 204 "33" 0.21 0 0 [] None None
+s1 me 200 None 0.0 0 0 [] None None
+s26 me 200 None 0.0 0 0 [] None None
+s26 desktop/files/00f5344a09d2424b9d476f3041b3805f 403
+s1 me/notifications/read-all 200 None 0.01 0 0 [] None None
+s1 me/notifications 200 None 0.0 0 0 [] None None
+d1 desktop/college 200 "34" 0.7 0 0 [] None None
+desktop/college 409 {"code":"conflict","message":"Данные изменились или операция недоступна."}
+d1 desktop/college 204 "35" 0.61 0 0 [] None None
+events/60614540-6106-43f7-a473-091cadceb3fa/bookings 409 {"code":"overlap","message":"В это время есть пара или другая запись."}
+FILES AND EVENTS PASS
+s1 me/curator-messages 204 None 0.01 0 0 [] None None
+p1 me/curator-messages 204 None 0.0 0 0 [] None None
+me/curator-messages 403 {"code":"forbidden","message":"Недостаточно прав."}
+me/curator-messages 400 {"code":"invalid","message":"Проверьте данные запроса."}
+s1 desktop/college 200 "37" 0.21 0 0 [] None None
+CURATOR PASS
