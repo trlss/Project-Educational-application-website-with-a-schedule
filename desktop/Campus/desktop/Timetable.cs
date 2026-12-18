@@ -17,6 +17,9 @@ public partial class MainWindow
             Btn("День", () => { dayMode = true; Render(); }, dayMode ? White : Clear, dayMode ? Ink : Muted, 36).WidthOf(108)), Pale, 22, 4);
         var toolbar = Wrap(segment.MarginOf(0, 0, 22), Pill("Сегодня", false, () => { selected = today; dayMode = true; Render(); }).MarginOf(0, 4, 14),
             Pill("С преподавателем", showTeachers, () => { showTeachers = !showTeachers; Render(); }).MarginOf(0, 4, 14));
+        if (Teacher) toolbar.Children.Add(Pill(group == "" ? "Все группы" : group, group != "", () =>
+            Pick("Мои группы", db.Live.Select(l => l.Group).Distinct().Order().Prepend("Все группы"),
+                name => { group = name == "Все группы" ? "" : name; Render(); })));
         if (Staff || Guest) toolbar.Children.Add(Pill("Группа  ·  " + group, filterTeacher == "", ChooseGroup));
         if (Staff) toolbar.Children.Add(Pill(filterTeacher == "" ? "Преподаватели" : filterTeacher, filterTeacher != "", ChooseTeacher));
         var result = V(heading, Between(toolbar, Soft("Экспорт", ExportSchedule, Download)), Gap(21));
@@ -108,8 +111,8 @@ public partial class MainWindow
         _ => ("#D6EEFB", "#075E9E")
     };
 
-    // Cross-department classes in the demo plan use the subject's own direction.
-    string Direction(Lesson lesson) => lesson.Subject switch
+    // The local fixture has no subject directory.
+    string Direction(Lesson lesson) => db.SubjectDepartments.TryGetValue(lesson.Subject, out var dept) ? dept : lesson.Subject switch
     {
         "Веб-программирование" or "Анимация интерфейсов" => "IT и разработка",
         "Брендинг и айдентика" or "Маркетинг в digital" => "Маркетинг",
@@ -126,7 +129,11 @@ public partial class MainWindow
         var title = (l.Locked ? "◆ " : "") + (l.ReplacementFor != "" ? "Замена" : l.Format);
         var heading = T(title, 10.5, warning ? Red : colors.Text, 600);
         var caption = Place(l) + (showTeachers && l.HasTeacher ? " · " + l.Teacher.Split(' ')[^1] : "");
-        var bottom = V(T(caption, 11, Muted));
+        var bottom = V();
+        if (!dayMode && bell != null && db.Bells.FirstOrDefault(b => b.Slot == l.Slot) is Bell normal &&
+            (normal.Start != bell.Start || normal.End != bell.End))
+            bottom.Children.Add(T(TimeLabel(l), 11, colors.Text, 700));
+        bottom.Children.Add(T(caption, 11, Muted));
         if (conflicts.Count > 0) bottom.Children.Add(T(string.Join(" · ", conflicts), 11, Red, 700));
         var details = VerticalTile(ongoing ? Between(heading, Badge("сейчас", White, Blue, 10)) : heading,
             T(l.Subject, 13, Ink, 600).Top().MarginOf(0, 2, 0, 3), bottom);
@@ -136,7 +143,7 @@ public partial class MainWindow
         tile.BorderThickness = new Thickness(ongoing ? 2 : 0);
         tile.Padding = ongoing ? new Thickness(12, 6, 9, 6) : new Thickness(14, 8, 11, 8);
         tile.MinHeight = 94;
-        if (CanEdit && !l.Locked)
+        if (CanEdit && !l.Locked && !db.Completed.Contains(l.Id))
         {
             Point origin = new();
             tile.PreviewMouseLeftButtonDown += (_, e) => origin = e.GetPosition(tile);
@@ -184,14 +191,34 @@ public partial class MainWindow
     {
         if (!CanEdit) return;
         if (db.Completed.Contains(lesson.Id)) { Say("Занятие уже проведено"); return; }
-        var issues = engine.Check(lesson, db.Draft);
+        var original = db.Draft.Find(x => x.Id == lesson.Id);
+        if (original != null && (original.Group != lesson.Group || original.Subject != lesson.Subject || original.Subgroup != lesson.Subgroup))
+            lesson = lesson with { Id = db.NewId(), ReplacementFor = "" };
+        var issues = engine.Check(lesson, db.Draft.Where(x => x != original));
         void Apply()
         {
-            db.Draft.RemoveAll(l => l.Id == lesson.Id); db.Draft.Add(lesson);
+            if (original != null) db.Draft.Remove(original); db.Draft.Add(lesson);
             Save($"Правка · {lesson.Day:dd.MM} · {lesson.Group} · {lesson.Subject} · {lesson.Slot} пара");
             Dismiss(); Render();
         }
         if (issues.Count == 0) Apply();
+        else if (original != null && !original.Locked && lesson.Active &&
+            original with { Day = lesson.Day, Slot = lesson.Slot, Room = lesson.Room } == lesson)
+        {
+            var initial = db;
+            var actions = Wrap(Soft("Назад", Dismiss), Soft("Отложить конфликт", Apply).MarginOf(8));
+            var repair = Btn("Подобрать перестановку", () => { });
+            repair.Click += async (_, _) =>
+            {
+                repair.IsEnabled = false;
+                var request = new PlanRequest("move", LessonId: lesson.Id, Day: lesson.Day, Slot: lesson.Slot, Room: lesson.Room);
+                var result = await Task.Run(() => gateway.Remote ? gateway.Preview(request) : new Schedule(initial).Preview(request));
+                if (repair.IsVisible && initial == db && CanEdit) ShowPlan(result, request, lesson.Day, "Перестановка · " + lesson.Subject);
+            };
+            actions.Children.Add(repair.MarginOf(8));
+            Modal("Обнаружен конфликт", V(T(string.Join("\n", issues), 15, Red, 600), Gap(12),
+                T("Можно подобрать переносы внутри недели. Отложенный конфликт блокирует публикацию.", 14, Muted), Gap(20), actions), 725);
+        }
         else Confirm("Обнаружен конфликт", string.Join("\n", issues) + "\n\nДо исправления публикация будет заблокирована.", Apply, "Отложить конфликт");
     }
 }

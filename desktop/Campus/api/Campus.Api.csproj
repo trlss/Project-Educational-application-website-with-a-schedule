@@ -6,7 +6,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <ClientSources Condition="Exists('../desktop/Models.cs')">../desktop</ClientSources>
+    <ClientSources Condition="'$(ClientSources)' == ''">../src</ClientSources>
+  </PropertyGroup>
   <ItemGroup>
-    <Content Include="openapi.yaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <PackageReference Include="Npgsql" Version="10.0.2" />
+    <Compile Include="$(ClientSources)/Models.cs;$(ClientSources)/Schedule.cs;$(ClientSources)/Planner.cs" LinkBase="Shared" />
+    <Content Include="openapi.yaml;local.openapi.yaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

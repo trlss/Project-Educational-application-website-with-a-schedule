@@ -1,34 +1,7 @@
-using System.IO;
-using System.Text.Json;
-
 namespace Campus;
 
-public interface ICollegeGateway
+internal static class CollegeSeed
 {
-    College Load();
-    void Save(College college);
-    Person? Login(College college, string email, string password);
-}
-
-// Local stand-in for the team service. Never persist credentials.
-public sealed class DemoGateway(string file) : ICollegeGateway
-{
-    public Person? Login(College college, string email, string password) =>
-        password == "campus-demo" ? college.Accounts.FirstOrDefault(x =>
-            x.Email.Equals(email.Trim(), StringComparison.OrdinalIgnoreCase)) : null;
-
-    public College Load() => File.Exists(file)
-        ? JsonSerializer.Deserialize<College>(File.ReadAllText(file)) ?? throw new InvalidDataException()
-        : Seed();
-
-    public void Save(College college)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        string temporary = file + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(college));
-        File.Move(temporary, file, true);
-    }
-
     public static College Seed()
     {
         var c = new College();
@@ -77,7 +50,7 @@ public sealed class DemoGateway(string file) : ICollegeGateway
         Add("МР-11", "История", 5, "102", (1, 3), (3, 2));
         Add("МР-11", "Дизайн", 0, "404", (1, 2), (4, 1));
         foreach (var name in names)
-            c.Teachers.Add(new(name, string.Join(", ", c.Plan.Where(p => p.Teacher == name).Select(p => p.Subject)),
+            c.Teachers.Add(new(name, (name == names[2] ? "Композиция, " : "") + string.Join(", ", c.Plan.Where(p => p.Teacher == name).Select(p => p.Subject)),
                 "Высшая", 24, "", name != names[3]));
         for (int i = 0; i < 5; i++)
         {
@@ -116,8 +89,3 @@ public sealed class DemoGateway(string file) : ICollegeGateway
         return c;
     }
 }
-
-
-
-
-

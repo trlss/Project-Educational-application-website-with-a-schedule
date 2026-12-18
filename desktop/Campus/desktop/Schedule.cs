@@ -1,6 +1,6 @@
 namespace Campus;
 
-public sealed class Schedule(College data)
+public sealed partial class Schedule(College data)
 {
     public static DateOnly Monday(DateOnly d) => d.AddDays(-(((int)d.DayOfWeek + 6) % 7));
     public static bool Week(DateOnly day, DateOnly anchor) => Monday(day) == Monday(anchor);
@@ -21,7 +21,21 @@ public sealed class Schedule(College data)
         var group = data.Groups.Find(g => g.Name == l.Group);
         var plan = data.CourseFor(l);
         if (group == null || plan == null) issues.Add("Нет группы или предмета в учебном плане");
-        if (data.Time(l) == null) issues.Add("Время вне сетки звонков");
+        var bell = data.Time(l);
+        if (bell == null || bell.End <= bell.Start) issues.Add("Время вне сетки звонков");
+        if (l.Day < data.TermStart || l.Day > data.TermEnd) issues.Add("За пределами рабочего семестра");
+        if (bell != null)
+        {
+            var start = l.Day.ToDateTime(bell.Start);
+            var end = l.Day.ToDateTime(bell.End);
+            if (l.HasTeacher && data.Busy.Any(b => b.Teacher == l.Teacher && b.Start < end && start < b.End))
+                issues.Add("Преподаватель отсутствует в это время");
+            foreach (var e in data.Events.Where(e => e.Start < end && start < e.End))
+            {
+                if (l.InRoom && e.Room == l.Room) issues.Add("Аудитория занята мероприятием");
+                if (l.HasTeacher && e.Host == l.Teacher) issues.Add("Преподаватель ведёт мероприятие");
+            }
+        }
         var terms = data.Calendar.Where(r => r.Mode == "Семестр" && Applies(r.Group, l.Group)).ToList();
         if (terms.Count > 0 && !terms.Any(r => r.Start <= l.Day && l.Day <= r.End)) issues.Add("Дата вне учебного периода");
         foreach (var rule in data.Calendar.Where(r => Applies(r.Group, l.Group) && r.Start <= l.Day && l.Day <= r.End))
@@ -39,8 +53,16 @@ public sealed class Schedule(College data)
             if (data.Absences.Any(x => x.Teacher == l.Teacher && x.Start <= l.Day && x.End >= l.Day)) issues.Add("Преподаватель отсутствует");
             if (t != null)
             {
+                bool qualified = data.TermStart != null
+                    ? data.Permits.Any(p => p.Teacher == t.Name && p.Subject == l.Subject && p.Start <= l.Day && (p.End == null || l.Day < p.End))
+                    : t.Subjects.Split(',', StringSplitOptions.TrimEntries).Contains(l.Subject);
+                if (!qualified) issues.Add("Нет допуска к предмету");
+                int weekday = ((int)l.Day.DayOfWeek + 6) % 7 + 1;
+                if (data.Restrictions.Any(r => r.Teacher == t.Name && r.Start <= l.Day && (r.End == null || l.Day < r.End) &&
+                    (r.Weekday == null || r.Weekday == weekday) && (r.Slot == null || r.Slot == l.Slot)))
+                    issues.Add("Недоступное время преподавателя");
                 var excludes = t.Exclusions.Split(',', StringSplitOptions.TrimEntries);
-                if (excludes.Contains(l.Slot.ToString()) || excludes.Contains(l.Day.ToString("ddd").ToLowerInvariant()))
+                if (excludes.Contains(l.Slot.ToString()) || excludes.Contains(l.Day.ToString("ddd", System.Globalization.CultureInfo.GetCultureInfo("ru-RU")).ToLowerInvariant()))
                     issues.Add("Нарушена доступность преподавателя");
                 if ((1 + list.Count(x => x.Id != l.Id && x.HasTeacher && x.Teacher == l.Teacher && Week(l.Day, x.Day))) * 2 > t.MaxHours)
                     issues.Add("Превышена недельная нагрузка");
@@ -58,13 +80,17 @@ public sealed class Schedule(College data)
                 int Size(Lesson x)
                 {
                     var g = data.Groups.Find(y => y.Name == x.Group);
-                    return g == null ? 0 : x.Subgroup == "" ? g.Size : (int)Math.Ceiling((double)g.Size / g.Subgroups.Split(',').Length);
+                    if (g == null) return 0;
+                    var actual = data.Students.Count(y => y.Group == g.Name && Matches(x.Subgroup, y.Subgroup));
+                    return x.Subgroup == "" ? Math.Max(g.Size, actual) :
+                        data.Students.Count(y => y.Group == g.Name) >= g.Size ? actual :
+                        Math.Max(actual, (int)Math.Ceiling((double)g.Size / g.Subgroups.Split(',').Length));
                 }
                 if (others.Sum(Size) + Size(l) > room.Seats) issues.Add("Недостаточно мест");
             }
         }
-        else if (!Uri.TryCreate(l.Link, UriKind.Absolute, out var link) || link.Scheme is not ("http" or "https"))
-            issues.Add("Укажите ссылку на занятие");
+        else if (!Uri.TryCreate(l.Link, UriKind.Absolute, out var link) || link.Scheme != "https" || string.IsNullOrEmpty(link.Host))
+            issues.Add("Укажите HTTPS-ссылку на занятие");
         return issues.Distinct().ToList();
     }
 
@@ -73,9 +99,22 @@ public sealed class Schedule(College data)
     public List<string> Issues(List<Lesson> list)
     {
         var problems = new List<string>();
-        foreach (var recorded in data.Live.Where(l => data.Completed.Contains(l.Id)))
-            if (!list.Contains(recorded)) problems.Add($"Уже проведено · {recorded.Day:dd.MM} · {recorded.Subject}. Сначала исправьте журнал.");
-        foreach (var week in list.Concat(data.Live).Select(l => Monday(l.Day)).Distinct())
+        if (list.Select(x => x.Id).Distinct().Count() != list.Count) problems.Add("Повтор идентификатора занятия");
+        var done = data.Completed.ToHashSet();
+        var rows = list.ToHashSet();
+        foreach (var recorded in data.Live.Where(l => done.Contains(l.Id)))
+            if (!rows.Contains(recorded)) problems.Add($"Уже проведено · {recorded.Day:dd.MM} · {recorded.Subject}. Сначала исправьте журнал.");
+        var weeks = list.Concat(data.Live).Select(l => Monday(l.Day)).ToHashSet();
+        if (data.TermStart is DateOnly start && data.TermEnd is DateOnly end)
+        {
+            for (var d = Monday(start); d <= end; d = d.AddDays(7)) weeks.Add(d);
+            foreach (var p in data.Plan)
+            {
+                var total = Hours(p, list);
+                if (total != p.Semester) problems.Add($"Семестр · {p.Group} · {p.Subject} — {total} из {p.Semester} ч");
+            }
+        }
+        foreach (var week in weeks.Order())
         {
             var lessons = list.Where(l => Week(week, l.Day)).ToList();
             foreach (var l in lessons)
@@ -118,57 +157,17 @@ public sealed class Schedule(College data)
                 else Add(p.Subject + " повторяется", course.Count() - 1, rules.Repeat);
             }
         }
+        foreach (var day in source.Where(x => x.Active).GroupBy(x => (x.Group, x.Day)))
+        {
+            var slots = day.Select(x => x.Slot).Distinct().Order().ToArray();
+            int gaps = slots[^1] - slots[0] + 1 - slots.Length;
+            string label = $"{day.Key.Day:dd.MM} · {day.Key.Group}";
+            if (gaps > 0) result.Add(new(label + " · Окна группы", gaps, rules.Gap));
+            if (slots.Length > rules.MaxDaily) result.Add(new(label + " · Дневная нагрузка группы", slots.Length - rules.MaxDaily, rules.Overload));
+        }
         return result;
     }
 
     public int Score(IEnumerable<Lesson> list) => Quality(list).Sum(x => x.Count * x.Weight);
 
-    // Offline greedy planner. Only the requested scope is replaced, and only on explicit acceptance.
-    public (List<Lesson> Lessons, List<string> Missing) Build(string group, DateOnly first, int weeks, int dayIndex)
-    {
-        var result = new List<Lesson>(data.Draft);
-        var missing = new List<string>();
-        for (int w = 0; w < weeks; w++)
-        {
-            var week = first.AddDays(w * 7);
-            result.RemoveAll(l => Week(l.Day, week) && Applies(group, l.Group) && !l.Locked && !data.Completed.Contains(l.Id) &&
-                (dayIndex < 0 || l.Day == week.AddDays(dayIndex)));
-            var block = result.Where(l => Week(l.Day, week)).ToList();
-            var options = Enumerable.Range(0, 7).Where(d => dayIndex < 0 || d == dayIndex).SelectMany(d =>
-                data.Bells.Where(b => b.Days.Contains(((int)week.AddDays(d).DayOfWeek).ToString()))
-                    .Select(b => (Day: week.AddDays(d), b.Slot))).ToList();
-            foreach (var p in data.Plan.Where(p => Applies(group, p.Group)).OrderBy(p => data.Rooms.Count(r => r.Kind == p.Kind)))
-            {
-                var rooms = data.Rooms.Where(r => r.Kind == p.Kind).ToList();
-                while (Hours(p, block) + 2 <= p.Weekly)
-                {
-                    Lesson? best = null;
-                    int lowest = int.MaxValue;
-                    var reasons = new HashSet<string>();
-                    foreach (var (date, slot) in options)
-                        foreach (var room in rooms)
-                        {
-                            var test = new Lesson(date, slot, p.Group, p.Subject, p.Teacher, room.Number, Subgroup: p.Subgroup, Id: data.NewId());
-                            var errors = Check(test, block);
-                            if (errors.Count != 0) { reasons.UnionWith(errors); continue; }
-                            var cost = Score(block.Append(test)) * 100 + block.Count(x => x.Group == p.Group && x.Day == date) * 10 + slot;
-                            if (cost >= lowest) continue;
-                            lowest = cost;
-                            best = test;
-                        }
-                    if (best == null)
-                    {
-                        var reason = rooms.Count == 0 ? "Нет нужной аудитории" : string.Join(", ", reasons);
-                        missing.Add($"{week:dd.MM} · {p.Group} · {p.Subject} — {p.Weekly - Hours(p, block)} ч. {reason}");
-                        break;
-                    }
-                    result.Add(best);
-                    block.Add(best);
-                }
-            }
-        }
-        return (result, missing);
-    }
 }
-
-

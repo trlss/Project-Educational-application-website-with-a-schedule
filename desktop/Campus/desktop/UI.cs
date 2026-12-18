@@ -280,6 +280,8 @@ public static class UI
         b.Background = Gradient("#09B0F5", "#0B5FA5");
         if (person.Photo != "")
         {
+            try
+            {
             var photo = new BitmapImage();
             photo.BeginInit();
             photo.CacheOption = BitmapCacheOption.OnLoad;
@@ -291,6 +293,9 @@ public static class UI
                 portrait.Viewbox = new Rect(.265, .095, .56, .375);
             b.Background = portrait;
             b.Child = null;
+            }
+            catch (Exception ex) when (ex is IOException or FormatException or NotSupportedException or ArgumentException)
+            { /* Keep initials when a stored photo cannot be decoded. */ }
         }
         return b;
     }

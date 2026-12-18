@@ -13,3 +13,10 @@
 /data/
 /work/
 /artifacts/
+
+*.exe
+*.pdb
+*Access.txt
+appsettings.Local.json
+__pycache__/
+*.pyc

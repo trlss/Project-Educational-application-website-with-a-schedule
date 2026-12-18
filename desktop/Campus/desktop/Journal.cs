@@ -24,7 +24,7 @@ public partial class MainWindow
     {
         var list = V(Header(Heading("Журнал занятий"), WeekBar()));
         list.Children.Add(H(Staff ? Soft("Группа  ·  " + group, ChooseGroup).MarginOf(0, 0, 12) : Gap(0), Soft("Задания", Deadlines, Flag)).MarginOf(0, 0, 0, 16));
-        var lessons = Visible(db.Live).Where(l => Schedule.Week(l.Day, selected) && l.Active).OrderBy(l => l.Day).ThenBy(l => l.Slot).ToList();
+        var lessons = (Teacher ? db.Live : Visible(db.Live)).Where(l => Schedule.Week(l.Day, selected) && l.Active).OrderBy(l => l.Day).ThenBy(l => l.Slot).ToList();
         var completed = lessons.Count(l => db.Completed.Contains(l.Id));
         list.Children.Add(Banner(Between(V(T(Teacher ? "Мои занятия" : group, 24, White, 800), T($"За неделю проведено {completed} из {lessons.Count} занятий", 14, White)),
             T($"{completed * 2} ч", 31, White, 800))).MarginOf(0, 0, 0, 17));
@@ -56,7 +56,7 @@ public partial class MainWindow
             var comment = Entry(grade?.Comment ?? "");
             mark.IsEnabled = presence.IsEnabled = comment.IsEnabled = canMark;
             fields.Add((p.Name, mark, presence, comment));
-            rows.Children.Add(Col((205, T(p.Name, 14, Ink, 700)), (100, mark.MarginOf(0, 0, 10)), (146, presence.MarginOf(0, 0, 10)), (-1, comment)).MarginOf(0, 0, 0, 9));
+            rows.Children.Add(Col((185, T(p.Name, 14, Ink, 700)), (125, mark.MarginOf(0, 0, 10)), (170, presence.MarginOf(0, 0, 10)), (-1, comment)).MarginOf(0, 0, 0, 9));
         }
         if (!fields.Any()) rows.Children.Add(T("В этой группе нет студентов в справочнике.", 14, Muted));
         var counts = T("", 14, Blue, 700);
@@ -64,7 +64,7 @@ public partial class MainWindow
         Count();
         foreach (var f in fields) f.Presence.SelectionChanged += (_, _) => Count();
         rows.Children.Insert(2, Between(counts, canMark ? Soft("Отметить всех", () => { foreach (var f in fields) f.Presence.SelectedItem = "Пришёл"; }) : Gap(0)));
-        rows.Children.Insert(3, Card(Col((205, T("Студент", 13, Muted)), (100, T("Оценка", 13, Muted)), (146, T("Присутствие", 13, Muted)), (-1, T("Комментарий", 13, Muted))), 10, 4));
+        rows.Children.Insert(3, Card(Col((185, T("Студент", 13, Muted)), (125, T("Оценка", 13, Muted)), (170, T("Присутствие", 13, Muted)), (-1, T("Комментарий", 13, Muted))), 10, 4));
         var done = new CheckBox { Content = "Занятие проведено · 2 академических часа", IsChecked = db.Completed.Contains(lesson.Id), IsEnabled = canMark };
         rows.Children.Add(done.MarginOf(0, 17, 0, 17));
         if (canMark) rows.Children.Add(Btn("Сохранить журнал", () =>
@@ -80,7 +80,7 @@ public partial class MainWindow
             }
             Save("Журнал · " + lesson.Subject + " · " + lesson.Group); Dismiss(); Render(); Say("Журнал сохранён");
         }));
-        Modal("Оценки, посещаемость и комментарии", rows, 790);
+        Modal("Оценки, посещаемость и комментарии", rows, 870);
     }
 
     FrameworkElement Reports()
@@ -139,5 +139,3 @@ public partial class MainWindow
         return list;
     }
 }
-
-

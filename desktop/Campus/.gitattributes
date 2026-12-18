@@ -1,0 +1,7 @@
+*.pdf binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.ttf binary
+database/initial.sql linguist-generated=true
+qa/screens/** linguist-generated=true

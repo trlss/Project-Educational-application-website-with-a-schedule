@@ -10,6 +10,7 @@ public partial class MainWindow
     void EditLesson(Lesson? original, DateOnly date, int slot)
     {
         if (!CanEdit) return;
+        if (db.Plan.Count == 0) { Say("Сначала заполните учебный план"); return; }
         if (original != null && db.Completed.Contains(original.Id)) { Say("Занятие уже проведено. Проверьте журнал."); return; }
         var dateText = Entry(date.ToShortDateString());
         var number = Choice(db.Bells.Select(b => b.Slot.ToString()), slot.ToString());
@@ -70,11 +71,11 @@ public partial class MainWindow
         {
             if (!DateOnly.TryParse(source.Text, out var day) || !DateOnly.TryParse(dest.Text, out var target))
             { Say("Укажите даты в формате ДД.ММ.ГГГГ"); return; }
-            var changed = db.Draft.Where(l => l.Day == day && Schedule.Applies(groups.Text, l.Group) && !l.Locked).ToList();
+            var changed = db.Draft.Where(l => l.Day == day && Schedule.Applies(groups.Text, l.Group) && !l.Locked && !db.Completed.Contains(l.Id)).ToList();
             if (changed.Count == 0) { Say("Нет доступных для изменения занятий"); return; }
             var next = db.Draft.Except(changed).ToList();
             foreach (var l in changed)
-                next.Add(mode.Text == "Перенести" ? l with { Day = target } : l with { Format = mode.Text, Link = link.Text });
+                next.Add(mode.Text == "Перенести" ? l with { Day = target } : l with { Format = mode.Text, Link = mode.Text == "Онлайн" ? link.Text.Trim() : "", Room = mode.Text == "Онлайн" ? "" : l.Room });
             var count = engine.Issues(next).Count;
             Confirm("Массовая правка", $"Будет изменено занятий: {changed.Count}. Замечаний по черновику после изменения: {count}.", () =>
             {
@@ -89,7 +90,7 @@ public partial class MainWindow
         var groups = Choice(db.Groups.Select(g => g.Name).Prepend("Все"), group);
         var start = Entry(Monday.ToShortDateString());
         var duration = Entry("1"); var days = Choice(["Вся неделя", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"]);
-        var status = T("Локальный подбор учитывает закреплённые пары и доступность ресурсов.", 13, Muted);
+        var status = T("Закреплённые и проведённые пары останутся на месте.", 13, Muted);
         var startButton = Btn("Рассчитать вариант", () => { });
         startButton.Click += async (_, _) =>
         {
@@ -99,21 +100,72 @@ public partial class MainWindow
             var scope = groups.Text; int day = days.SelectedIndex - 1;
             var initial = db.Draft;
             if (date.Year < 1900 || date.Year > 2200) { startButton.IsEnabled = true; status.Text = "Проверьте год начала периода."; return; }
-            var copy = System.Text.Json.JsonSerializer.Deserialize<College>(System.Text.Json.JsonSerializer.Serialize(db))!;
-            var result = await Task.Run(() => new Schedule(copy).Build(scope, Schedule.Monday(date), count, day));
-            if (!startButton.IsVisible || initial != db.Draft) return;
-            var errors = engine.Issues(result.Lessons);
-            var before = engine.Score(initial); var after = engine.Score(result.Lessons);
-            Modal("Результат построения", V(T($"Штраф за мягкие ограничения   {before} → {after}", 18, Blue, 800),
-                Gap(), T($"Пар во всём черновике: {result.Lessons.Count}. Замечаний: {errors.Count}."), Gap(),
-                T(string.Join("\n", result.Missing.Concat(errors).Distinct().Take(40)), 13, Red), Gap(16),
-                Row(Soft("Оставить прежний", Dismiss), Btn("Применить к черновику", () =>
-                {
-                    db.Draft = result.Lessons; selected = date; Save($"Построение · {scope} · {date} · недель {count}"); Go("Расписание");
-                }))), 730);
+            var request = new PlanRequest("build", date, count, scope, day);
+            var snapshot = db;
+            var result = await Task.Run(() => gateway.Remote ? gateway.Preview(request) : new Schedule(snapshot).Preview(request));
+            if (!startButton.IsVisible || initial != db.Draft || !CanEdit) return;
+            ShowPlan(result, request, date, $"Построение · {scope} · {date} · недель {count}");
         };
-        Modal("Построение расписания", V(Field("Группа", groups), Row(Field("Начало недели", start), Field("Недель", duration)), Field("Область пересчёта", days),
-            status, Gap(17), startButton));
+        var form = V(Field("Группа", groups), Row(Field("Начало недели", start), Field("Недель", duration)), Field("Область пересчёта", days));
+        if (db.TermStart is DateOnly begin && db.TermEnd is DateOnly end)
+        {
+            form.Children.Add(Soft($"Весь семестр   ·   {begin:dd.MM.yyyy} — {end:dd.MM.yyyy}", () =>
+            {
+                start.Text = begin.ToShortDateString();
+                duration.Text = ((Schedule.Monday(end).DayNumber - Schedule.Monday(begin).DayNumber) / 7 + 1).ToString();
+                days.SelectedIndex = 0;
+                groups.SelectedItem = "Все";
+            }).MarginOf(0, 0, 0, 14));
+        }
+        form.Children.Add(status); form.Children.Add(Gap(17)); form.Children.Add(startButton);
+        Modal("Построение расписания", form);
+    }
+
+    void ShowPlan(PlanPreview result, PlanRequest request, DateOnly date, string title)
+    {
+        var initial = db.Draft;
+        var panel = V(T($"Изменений · {result.Changes.Count}     Пар · {result.Total}     Замечаний · {result.Issues.Count}", 17, Ink, 700),
+            Gap(8), T($"Штраф за окна и нагрузку   {result.Before} → {result.After}", 14, Muted), Gap(16));
+        string Where(Lesson? l) => l == null ? "—" : $"{l.Day:dd.MM} · {l.Slot} пара · {l.Room}";
+        if (result.Issues.Count > 0)
+            panel.Children.Add(T(string.Join("\n", result.Issues.Take(25)), 14, Red));
+        else
+        {
+            foreach (var item in result.Changes.Take(10))
+            {
+                var l = (item.After ?? item.Before)!;
+                panel.Children.Add(Card(V(T($"{l.Group}   ·   {l.Subject}", 15, Ink, 700), Gap(5),
+                    T($"{Where(item.Before)}    →    {Where(item.After)}", 14, Blue)), 12).MarginOf(0, 0, 0, 8));
+            }
+            if (result.Changes.Count > 10) panel.Children.Add(T("Показаны первые 10 изменений.", 13, Muted));
+            if (result.Changes.Count == 0) panel.Children.Add(T("Расписание уже соответствует выбранным условиям.", 14, Green));
+        }
+        var actions = H(Soft("Закрыть", Dismiss));
+        if (result.Issues.Count == 0 && result.Changes.Count > 0)
+            actions.Children.Add(Btn("Применить к черновику", async () =>
+            {
+                if (!CanEdit || initial != db.Draft) { Say("Обновите расчёт"); return; }
+                if (gateway.Remote)
+                {
+                    IsEnabled = false;
+                    Say("Сохраняем черновик…");
+                    try
+                    {
+                        db = await Task.Run(() =>
+                        {
+                            gateway.Preview(request, apply: true);
+                            return gateway.Load();
+                        });
+                        engine = new(db);
+                        me = db.Accounts[0];
+                    }
+                    finally { IsEnabled = true; }
+                }
+                else { db.Draft = result.Merge(initial); Save(title); }
+                selected = date; Go("Расписание"); Say("Черновик сохранён");
+            }).MarginOf(12));
+        panel.Children.Add(actions.MarginOf(0, 16));
+        Modal("Предпросмотр расписания", panel, 720);
     }
 
     FrameworkElement Substitutions()
@@ -163,4 +215,3 @@ public partial class MainWindow
         Modal("Свободные преподаватели", list, 640);
     }
 }
-

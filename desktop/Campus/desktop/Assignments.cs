@@ -2,11 +2,13 @@ namespace Campus;
 
 public partial class MainWindow
 {
+    int homeworkPage;
+    string homeworkQuery = "";
     string homeworkFilter = "Все задания";
     IEnumerable<Assignment> Assignments() => db.Assignments
         .Where(a => Staff || (Teacher ? a.Author == me.Name : a.Group == (LearningStudent?.Group ?? me.Group)))
         .OrderBy(a => a.DueAt);
-    Assignment? NextDeadline() => Assignments().FirstOrDefault(a => a.DueAt >= DateTime.Now);
+    Assignment? NextDeadline() => Assignments().FirstOrDefault(a => a.DueAt >= DateTime.Now && (!Learner || Submission(a) == null));
     bool CanEditHomework(Assignment task) => Planner || Teacher && task.Author == me.Name;
     string TaskKey(Assignment task) => task.Id.Length > 0 ? task.Id : $"legacy:{task.Group}:{task.Title}:{task.DueAt:O}";
     HomeworkSubmission? Submission(Assignment task) => db.Submissions.Find(s => s.TaskId == TaskKey(task) && s.StudentEmail == LearningStudent?.Email);
@@ -31,10 +33,27 @@ public partial class MainWindow
                 Metric("Группы", tasks.Select(t => t.Group).Distinct().Count().ToString())));
         var filters = Learner ? new[] { "Все задания", "К сдаче", "Сдано", "Проверено", "Просрочено" }
             : new[] { "Все задания" }.Concat(tasks.Select(t => t.Group).Distinct()).ToArray();
-        page.Children.Add(Wrap(filters.Select(f => Pill(f, f == homeworkFilter, () => { homeworkFilter = f; Render(); })).ToArray()).MarginOf(0, 20, 0, 12));
+        page.Children.Add(Wrap(filters.Select(f => Pill(f, f == homeworkFilter, () => { homeworkFilter = f; homeworkPage = 0; Render(); })).ToArray()).MarginOf(0, 20, 0, 12));
+        if (tasks.Length > 12 || homeworkQuery != "")
+            page.Children.Add(SearchBox("Поиск по названию, предмету или группе", homeworkQuery,
+                text => { homeworkQuery = text; homeworkPage = 0; Render(); }, 445).Left().MarginOf(0, 0, 0, 12));
         var selection = filters.Contains(homeworkFilter) && homeworkFilter != "Все задания"
             ? tasks.Where(t => (Learner ? HomeworkStatus(t) : t.Group) == homeworkFilter).ToArray() : tasks;
-        foreach (var task in selection) page.Children.Add(HomeworkRow(task));
+        if (homeworkQuery != "") selection = selection.Where(t =>
+            $"{t.Title} {t.Subject} {t.Group} {t.Author}".Contains(homeworkQuery, StringComparison.OrdinalIgnoreCase)).ToArray();
+        const int perPage = 20;
+        int pages = Math.Max(1, (selection.Length + perPage - 1) / perPage);
+        homeworkPage = Math.Clamp(homeworkPage, 0, pages - 1);
+        if (pages > 1)
+        {
+            var back = Circle(Prev, () => { homeworkPage--; Render(); }, "Предыдущая страница");
+            var forward = Circle(Next, () => { homeworkPage++; Render(); }, "Следующая страница");
+            back.IsEnabled = homeworkPage > 0;
+            forward.IsEnabled = homeworkPage < pages - 1;
+            page.Children.Add(Between(T($"Заданий · {selection.Length}", 14, Muted),
+                H(back, T($"{homeworkPage+1} / {pages}", 14, Blue, 700).MarginOf(15, 0, 15), forward)).MarginOf(0, 0, 0, 12));
+        }
+        foreach (var task in selection.Skip(homeworkPage * perPage).Take(perPage)) page.Children.Add(HomeworkRow(task));
         if (selection.Length == 0) page.Children.Add(Card(T("Заданий в этом разделе пока нет", 15, Muted)));
         return page;
     }
@@ -51,17 +70,12 @@ public partial class MainWindow
             White, 14, Line, 15).MarginOf(0, 0, 0, 8);
     }
 
-    string HomeworkAttachmentFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "JornalSW", "Desktop", "homework-files");
-
     void SaveHomeworkAttachment(Assignment task)
     {
         if (!Guid.TryParseExact(task.AttachmentKey, "N", out _)) return;
-        var source = Path.Combine(HomeworkAttachmentFolder, task.AttachmentKey);
-        if (!File.Exists(source)) { Say("Файл задания отсутствует на этом компьютере"); return; }
         var picker = new Microsoft.Win32.SaveFileDialog { FileName = Path.GetFileName(task.AttachmentName), AddExtension = false };
         if (picker.ShowDialog(this) != true) return;
-        try { File.Copy(source, picker.FileName, true); Say("Файл сохранён"); }
+        try { File.WriteAllBytes(picker.FileName, gateway.Download(task.AttachmentKey)); Say("Файл сохранён"); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Say("Не удалось сохранить файл"); }
     }
 
@@ -171,17 +185,12 @@ public partial class MainWindow
                 if (selectedFile != null)
                 {
                     attachmentName = Path.GetFileName(selectedFile);
-                    attachmentKey = db.NewId();
-                    try
-                    {
-                        Directory.CreateDirectory(HomeworkAttachmentFolder);
-                        File.Copy(selectedFile, Path.Combine(HomeworkAttachmentFolder, attachmentKey));
-                    }
+                    try { attachmentKey = gateway.Upload(selectedFile); }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     { error.Text = "Не удалось прикрепить файл. Выберите доступный файл."; return; }
                 }
                 var task = new Assignment(groups.Text, original?.Author ?? me.Name, title.Text.Trim(), date, description.Text.Trim(),
-                    subject.Text.Trim(), max, original == null ? db.NewId() : TaskKey(original), attachmentName, attachmentKey);
+                    subject.Text.Trim(), max, original == null ? db.NewId() : TaskKey(original), attachmentName, attachmentKey, notify.IsChecked == true);
                 if (original == null) db.Assignments.Add(task);
                 else db.Assignments[db.Assignments.IndexOf(original)] = task;
                 if (notify.IsChecked == true)
@@ -194,4 +203,3 @@ public partial class MainWindow
             })), 700);
     }
 }
-

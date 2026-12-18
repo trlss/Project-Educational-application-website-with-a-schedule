@@ -1,12 +1,11 @@
 openapi: 3.0.3
 info:
   title: Кампус API
-  version: 0.2.0
-  description: Мобильный API JornalSW. Гостю доступны общегрупповые занятия, отделения
-    и события. Календарные даты относятся к Europe/Moscow. Сервер использует демонстрационные
-    данные.
+  version: 1.1.0
+  description: Общая база PostgreSQL. Время Europe/Moscow. Для мобильного клиента используйте /auth, /me,
+    /schedule, /departments и /events. Файлы доступны через /desktop/files/{id}.
 servers:
-- url: http://localhost:5080/api/v1
+- url: https://projdnev-api.duckdns.org/api/v1
 tags:
 - name: Авторизация
 - name: Расписание
@@ -17,6 +16,116 @@ tags:
 security:
 - bearerAuth: []
 paths:
+  /me/curator-messages:
+    post:
+      operationId: contactCurator
+      summary: Отправить куратору уведомление от студента или родителя
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        '204': {description: Уведомление создано}
+        '400': {description: Проверьте текст}
+        '401': {description: Войдите}
+        '403': {description: Недостаточно прав}
+        '404': {description: Куратор не назначен}
+  /desktop/status:
+    get:
+      operationId: desktopStatus
+      summary: Состояние локального журнала и количество записей
+      security: []
+      responses:
+        '200':
+          description: Сводка без персональных данных
+  /desktop/college:
+    get:
+      operationId: getDesktopCollege
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Журнал College из Models.cs в camelCase
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          description: Требуется локальный ключ
+    put:
+      operationId: saveDesktopCollege
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '204':
+          description: Журнал сохранён
+          headers:
+            ETag:
+              schema:
+                type: string
+        '412':
+          description: Версия журнала изменилась
+  /desktop/files:
+    post:
+      operationId: uploadDesktopFile
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: Идентификатор файла
+        '413':
+          description: Допустимо от 1 байта до 20 МБ
+  /desktop/files/{id}:
+    get:
+      operationId: downloadDesktopFile
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Файл задания
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Файл отсутствует
   /auth/login:
     post:
       tags:
@@ -87,9 +196,9 @@ paths:
       - Расписание
       operationId: listLessons
       summary: Получить занятия на день или неделю
-      description: Публикация. Студент видит свою группу и подгруппу, родитель — расписание
-        ребёнка, куратор — свою группу, преподаватель — свои пары. Гостю доступны
-        общегрупповые занятия без ФИО и закрытой ссылки.
+      description: Публикация. Студент видит свою группу и подгруппу, родитель — расписание ребёнка, куратор
+        — свою группу, преподаватель — свои пары. Гостю доступны общегрупповые занятия без ФИО и закрытой
+        ссылки.
       security:
       - {}
       - bearerAuth: []
@@ -107,8 +216,8 @@ paths:
         schema:
           type: string
           format: date
-        description: Конечная дата включительно. Должна быть не раньше from и не более
-          чем на 30 дней позже.
+        description: Конечная дата включительно. Должна быть не раньше from и не более чем на 30 дней
+          позже.
       - name: departmentId
         in: query
         required: false
@@ -155,8 +264,7 @@ paths:
       - Расписание
       operationId: listDeadlines
       summary: Получить дедлайны для личного кабинета
-      description: Возвращает дедлайны текущего пользователя по сроку сдачи от ближайшего
-        к дальнему.
+      description: Возвращает дедлайны текущего пользователя по сроку сдачи от ближайшего к дальнему.
       parameters:
       - name: from
         in: query
@@ -171,8 +279,8 @@ paths:
         schema:
           type: string
           format: date
-        description: Конечная дата включительно. Должна быть не раньше from и не более
-          чем на 30 дней позже.
+        description: Конечная дата включительно. Должна быть не раньше from и не более чем на 30 дней
+          позже.
       responses:
         '200':
           description: Операция выполнена.
@@ -200,8 +308,8 @@ paths:
       - События
       operationId: listEvents
       summary: Найти события и мастер-классы
-      description: Сортировка по началу события и идентификатору. При пустой выдаче
-        возвращается 200 с пустым items.
+      description: Сортировка по началу события и идентификатору. При пустой выдаче возвращается 200 с
+        пустым items.
       security: []
       parameters:
       - name: q
@@ -248,8 +356,7 @@ paths:
         required: false
         schema:
           type: boolean
-        description: При true показать только события со свободными местами, открытые
-          для записи.
+        description: При true показать только события со свободными местами, открытые для записи.
       - name: limit
         in: query
         required: false
@@ -324,10 +431,9 @@ paths:
       - Записи
       operationId: createBooking
       summary: Записаться на событие
-      description: Сервер резервирует место атомарно. На одно событие допускается
-        одна запись на пользователя. 409 возвращает код event_full, booking_exists
-        или event_closed. После booking_exists существующую запись можно найти через
-        GET /me/bookings.
+      description: Сервер резервирует место атомарно. На одно событие допускается одна запись на пользователя.
+        409 возвращает код event_full, booking_exists или event_closed. После booking_exists существующую
+        запись можно найти через GET /me/bookings.
       requestBody:
         required: true
         content:
@@ -437,8 +543,7 @@ paths:
       - Профиль
       operationId: updateProfile
       summary: Изменить имя или учебную почту
-      description: Передаются только изменяемые поля. Если адрес уже занят, возвращается
-        409 с кодом email_in_use.
+      description: Передаются только изменяемые поля. Если адрес уже занят, возвращается 409 с кодом email_in_use.
       requestBody:
         required: true
         content:
@@ -525,8 +630,7 @@ paths:
       - Уведомления
       operationId: listNotifications
       summary: Получить уведомления
-      description: Сортировка от новых к старым. Для непрочитанных уведомлений readAt
-        равен null.
+      description: Сортировка от новых к старым. Для непрочитанных уведомлений readAt равен null.
       parameters:
       - name: type
         in: query
@@ -620,8 +724,7 @@ paths:
       - Уведомления
       operationId: markAllNotificationsRead
       summary: Отметить все текущие уведомления прочитанными
-      description: 'Повторный вызов возвращает updatedCount: 0, если новых уведомлений
-        ещё нет.'
+      description: 'Повторный вызов возвращает updatedCount: 0, если новых уведомлений ещё нет.'
       responses:
         '200':
           description: Операция выполнена.
@@ -663,6 +766,332 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /desktop/guest:
+    get:
+      security: []
+      operationId: guestCollege
+      responses:
+        '200':
+          description: Расписание и события для гостевого режима WPF
+  /me/assignments:
+    get:
+      operationId: listAssignments
+      summary: Домашние задания
+      responses:
+        '200':
+          description: Домашние задания
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Assignment'
+        '401':
+          description: Войдите в аккаунт
+  /me/submissions:
+    get:
+      operationId: listSubmissions
+      summary: Ответы и результаты проверки
+      responses:
+        '200':
+          description: Ответы и результаты проверки
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Submission'
+        '401':
+          description: Войдите в аккаунт
+  /me/grades:
+    get:
+      operationId: listGrades
+      summary: Оценки и посещаемость по занятиям
+      responses:
+        '200':
+          description: Оценки и посещаемость по занятиям
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Grade'
+        '401':
+          description: Войдите в аккаунт
+  /me/assignments/{id}/submit:
+    post:
+      operationId: submitHomework
+      summary: Сдать или изменить ответ до проверки
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Answer'
+      responses:
+        '204':
+          description: Сохранено
+        '403':
+          description: Доступно студенту
+        '409':
+          description: Ответ уже оценён или задание недоступно
+  /planning/draft:
+    get:
+      tags:
+      - Расписание
+      operationId: planningDraft
+      summary: Черновик и сетка звонков для диспетчера и завуча
+      responses:
+        '200':
+          description: Расчёт выполнен. Для предпросмотра проверьте массив issues.
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Версия с кавычками
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanDraft'
+        '400':
+          description: Некорректный запрос
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '401':
+          description: Нужна авторизация
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '403':
+          description: Недостаточно прав
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '409':
+          description: Сохранение невозможно
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '412':
+          description: Нужна свежая версия
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+  /planning/preview:
+    post:
+      tags:
+      - Расписание
+      operationId: planningPreview
+      summary: Проверить или рассчитать изменения без записи
+      responses:
+        '200':
+          description: Расчёт выполнен. Для предпросмотра проверьте массив issues.
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Версия с кавычками
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanPreview'
+        '400':
+          description: Некорректный запрос
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '401':
+          description: Нужна авторизация
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '403':
+          description: Недостаточно прав
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '409':
+          description: Сохранение невозможно
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '412':
+          description: Нужна свежая версия
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+      parameters:
+      - name: If-Match
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanCommand'
+            example:
+              action: build
+              start: '2026-12-21'
+              weeks: 1
+  /planning/apply:
+    post:
+      tags:
+      - Расписание
+      operationId: planningApply
+      summary: Пересчитать и сохранить в черновик от лица диспетчера
+      responses:
+        '200':
+          description: Расчёт выполнен. Для предпросмотра проверьте массив issues.
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Версия с кавычками
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanPreview'
+        '400':
+          description: Некорректный запрос
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '401':
+          description: Нужна авторизация
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '403':
+          description: Недостаточно прав
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '409':
+          description: Сохранение невозможно
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+        '412':
+          description: Нужна свежая версия
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+      parameters:
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanCommand'
+            example:
+              action: build
+              start: '2026-12-21'
+              weeks: 1
 components:
   securitySchemes:
     bearerAuth:
@@ -875,8 +1304,7 @@ components:
       properties:
         remindBeforeStart:
           type: boolean
-          description: Отправить уведомление за час до начала, если до начала больше
-            часа.
+          description: Отправить уведомление за час до начала, если до начала больше часа.
       required:
       - remindBeforeStart
     Booking:
@@ -1008,8 +1436,7 @@ components:
         nextCursor:
           type: string
           nullable: true
-          description: 'Курсор следующей страницы или null. Пустая выдача возвращается
-            с items: [].'
+          description: 'Курсор следующей страницы или null. Пустая выдача возвращается с items: [].'
       required:
       - items
       - nextCursor
@@ -1023,8 +1450,7 @@ components:
         nextCursor:
           type: string
           nullable: true
-          description: 'Курсор следующей страницы или null. Пустая выдача возвращается
-            с items: [].'
+          description: 'Курсор следующей страницы или null. Пустая выдача возвращается с items: [].'
       required:
       - items
       - nextCursor
@@ -1039,8 +1465,7 @@ components:
           nextCursor:
             type: string
             nullable: true
-            description: 'Курсор следующей страницы или null. Пустая выдача возвращается
-              с items: [].'
+            description: 'Курсор следующей страницы или null. Пустая выдача возвращается с items: [].'
         required:
         - items
         - nextCursor
@@ -1060,3 +1485,310 @@ components:
           minimum: 0
       required:
       - updatedCount
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: string
+        group:
+          type: string
+        author:
+          type: string
+        title:
+          type: string
+        details:
+          type: string
+        subject:
+          type: string
+        dueAt:
+          type: string
+          format: date-time
+        maxPoints:
+          type: integer
+        attachmentName:
+          type: string
+        attachmentKey:
+          type: string
+      required:
+      - id
+      - group
+      - author
+      - title
+      - details
+      - subject
+      - dueAt
+      - maxPoints
+      - attachmentName
+      - attachmentKey
+    Submission:
+      type: object
+      properties:
+        taskId:
+          type: string
+        studentEmail:
+          type: string
+          format: email
+        answer:
+          type: string
+        at:
+          type: string
+          format: date-time
+        points:
+          type: integer
+          nullable: true
+        feedback:
+          type: string
+      required:
+      - taskId
+      - studentEmail
+      - answer
+      - at
+      - points
+      - feedback
+    Grade:
+      type: object
+      properties:
+        lessonId:
+          type: string
+        student:
+          type: string
+        value:
+          type: string
+        comment:
+          type: string
+        presence:
+          type: string
+        subject:
+          type: string
+        day:
+          type: string
+          format: date
+      required:
+      - lessonId
+      - student
+      - value
+      - comment
+      - presence
+      - subject
+      - day
+    Answer:
+      type: object
+      properties:
+        answer:
+          type: string
+          minLength: 1
+          maxLength: 50000
+      required:
+      - answer
+    PlanCommand:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - check
+          - move
+          - build
+        start:
+          type: string
+          format: date
+        weeks:
+          type: integer
+          minimum: 1
+          maximum: 52
+          default: 1
+        dayIndex:
+          type: integer
+          minimum: -1
+          maximum: 6
+          default: -1
+          description: −1 вся неделя, 0 понедельник, 6 воскресенье
+        group:
+          type: string
+          default: Все
+        lessonId:
+          type: string
+        day:
+          type: string
+          format: date
+        slot:
+          type: integer
+        room:
+          type: string
+      required:
+      - action
+      description: Для build укажите start, для move — lessonId, day, slot. Даты в часовом поясе Москвы.
+        Перенос в той же неделе.
+    PlanLesson:
+      type: object
+      properties:
+        id:
+          type: string
+        day:
+          type: string
+          format: date
+        slot:
+          type: integer
+        group:
+          type: string
+        subject:
+          type: string
+        teacher:
+          type: string
+        room:
+          type: string
+        link:
+          type: string
+        subgroup:
+          type: string
+        format:
+          type: string
+        replacementFor:
+          type: string
+        locked:
+          type: boolean
+        active:
+          type: boolean
+        inRoom:
+          type: boolean
+        hasTeacher:
+          type: boolean
+    PlanDraft:
+      type: object
+      properties:
+        status:
+          type: string
+        termStart:
+          type: string
+          format: date
+        termEnd:
+          type: string
+          format: date
+        draft:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanLesson'
+        bells:
+          type: array
+          items:
+            type: object
+            properties:
+              days:
+                type: string
+              slot:
+                type: integer
+              start:
+                type: string
+              end:
+                type: string
+        completed:
+          type: array
+          items:
+            type: string
+        rules:
+          type: object
+          properties:
+            maxDaily:
+              type: integer
+            gap:
+              type: integer
+            overload:
+              type: integer
+            late:
+              type: integer
+            repeat:
+              type: integer
+            pairing:
+              type: integer
+            span:
+              type: integer
+            tolerance:
+              type: integer
+    PlanPreview:
+      type: object
+      properties:
+        changes:
+          type: array
+          items:
+            type: object
+            properties:
+              before:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  day:
+                    type: string
+                    format: date
+                  slot:
+                    type: integer
+                  group:
+                    type: string
+                  subject:
+                    type: string
+                  teacher:
+                    type: string
+                  room:
+                    type: string
+                  link:
+                    type: string
+                  subgroup:
+                    type: string
+                  format:
+                    type: string
+                  replacementFor:
+                    type: string
+                  locked:
+                    type: boolean
+                  active:
+                    type: boolean
+                  inRoom:
+                    type: boolean
+                  hasTeacher:
+                    type: boolean
+                nullable: true
+              after:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  day:
+                    type: string
+                    format: date
+                  slot:
+                    type: integer
+                  group:
+                    type: string
+                  subject:
+                    type: string
+                  teacher:
+                    type: string
+                  room:
+                    type: string
+                  link:
+                    type: string
+                  subgroup:
+                    type: string
+                  format:
+                    type: string
+                  replacementFor:
+                    type: string
+                  locked:
+                    type: boolean
+                  active:
+                    type: boolean
+                  inRoom:
+                    type: boolean
+                  hasTeacher:
+                    type: boolean
+                nullable: true
+        issues:
+          type: array
+          items:
+            type: string
+        before:
+          type: integer
+        after:
+          type: integer
+        total:
+          type: integer
