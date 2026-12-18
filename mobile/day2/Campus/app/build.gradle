@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'ru.school.calendar'
+ compileSdk { version = release(37) { minorApiLevel = 0 } }
+ defaultConfig {
+  applicationId 'ru.college.pairs'
+  minSdk 30
+  targetSdk 36
+  versionCode 14
+  versionName '4.6'
+ }
+}
+dependencies {
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+    implementation 'com.google.code.gson:gson:2.11.0'
+}
+
+
+
+
+
+
+
+

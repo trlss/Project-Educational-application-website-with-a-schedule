@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+def campusOrigin = providers.gradleProperty("campusOrigin").orElse("").get().trim().replaceFirst('/+$','')
+if (campusOrigin) {
+ def endpoint = new URI(campusOrigin)
+ if (endpoint.path == '/api/v1') campusOrigin = campusOrigin.substring(0, campusOrigin.length()-7)
+ if (endpoint.scheme != 'https' || !endpoint.host || endpoint.userInfo || endpoint.query || endpoint.fragment ||
+     !(endpoint.path in ['', '/api/v1']) || endpoint.port > 65535 || endpoint.port == 0)
+  throw new GradleException("campusOrigin must be an HTTPS origin, optionally ending in /api/v1/")
+}
+android {
+ buildFeatures { buildConfig = true }
+ namespace 'ru.school.calendar'
+ compileSdk { version = release(37) { minorApiLevel = 0 } }
+ defaultConfig {
+  applicationId 'ru.college.pairs'
+  minSdk 30
+  targetSdk 36
+  buildConfigField "String", "CAMPUS_ORIGIN", groovy.json.JsonOutput.toJson(campusOrigin)
+  versionCode 22
+  versionName '5.7'
+ }
+}
+dependencies {
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+    implementation 'com.google.code.gson:gson:2.11.0'
+}

@@ -1,0 +1,3248 @@
+@font-face {
+  font-family: CampusInter;
+  src: url(Inter-Regular.ttf) format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: CampusInter;
+  src: url(Inter-Medium.ttf) format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: CampusInter;
+  src: url(Inter-SemiBold.ttf) format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: CampusInter;
+  src: url(Inter-Bold.ttf) format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: CampusInter;
+  src: url(Inter-ExtraBold.ttf) format("truetype");
+  font-weight: 800;
+  font-display: swap;
+}
+body,
+button,
+input,
+select,
+textarea,
+.btn {
+  font-family: CampusInter, sans-serif;
+}
+body {
+  --blue: #007ac0;
+  --ink: #0e2238;
+  --grad: linear-gradient(135deg, #0c74bc, #0a3f6e);
+  padding: 0 20px 98px;
+  background: #f4f9fc;
+  color: var(--ink);
+  max-width: 600px;
+}
+h1,
+h2 {
+  font-weight: 700;
+  letter-spacing: -0.65px;
+}
+h1 {
+  font-size: 26px;
+}
+h2 {
+  font-size: 20px;
+}
+.symbol {
+  width: 22px;
+  height: 22px;
+  display: inline-block;
+  vertical-align: middle;
+  color: inherit;
+}
+.tool,
+.face {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #e9f4fd;
+  color: #007ac0;
+  position: relative;
+}
+.face {
+  border-radius: 50%;
+  background: #007ac0;
+  color: white;
+}
+.unread:after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: 6px;
+  background: #e14867;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+}
+body.entry {
+  background: white;
+  padding: 0;
+}
+body.entry main {
+  display: block;
+  padding: 0;
+  max-width: 520px;
+  min-height: 100dvh;
+}
+body.entry.splash main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--grad);
+  color: white;
+}
+.splash .brand {
+  flex-direction: column;
+  font-size: 38px;
+}
+.splash .brand img {
+  width: 84px;
+  height: 84px;
+}
+.splash progress {
+  width: 130px;
+  margin-top: 60px;
+}
+.splash small,
+.introArt .brand,
+.heroMobile small,
+.feature small {
+  color: white;
+}
+.introArt,
+.heroMobile,
+.feature {
+  background:
+    radial-gradient(circle at 96% 0, #ffffff10 0 100px, transparent 101px),
+    var(--grad);
+  color: white;
+}
+.introArt {
+  min-height: 53dvh;
+  border-radius: 0 0 36px 36px;
+  padding: 30px 26px;
+  display: grid;
+  align-content: center;
+  gap: 20px;
+}
+.introArt article {
+  padding: 18px;
+  background: white;
+  color: var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px #01295630;
+  transform: rotate(-4deg);
+  margin-right: 12px;
+}
+.introArt article + article {
+  transform: rotate(4deg);
+  margin: -10px 0 0 14px;
+}
+.introArt article small:first-child {
+  font-size: 11px;
+  font-weight: 700;
+  color: #007ac0;
+  margin-bottom: 6px;
+}
+.subjects {
+  text-align: center;
+  font-weight: 600;
+}
+.copy {
+  padding: 26px 28px 10px;
+}
+.copy h1,
+.auth h1 {
+  font-size: clamp(25px, 7.5vw, 30px);
+  line-height: 1.2;
+}
+.copy p,
+.auth p {
+  color: #506984;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.dots,
+.seg,
+.weekbar,
+.chips,
+.find,
+.stats,
+.eventActions,
+.greet,
+.mobileTop,
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dots {
+  justify-content: center;
+  margin: 20px 0;
+}
+.dots button {
+  width: 9px;
+  height: 9px;
+  border-radius: 10px;
+  padding: 0;
+  background: #bdd6eb;
+}
+.dots .on {
+  width: 26px;
+  background: var(--blue);
+}
+.auth .paper {
+  border: 0;
+  box-shadow: none;
+  padding: 20px;
+  max-width: 470px;
+  margin: auto;
+}
+.auth h1 {
+  margin-top: 22px;
+}
+.auth .paper label {
+  font-size: 14px;
+  margin: 13px 0;
+}
+.auth input,
+.auth #loginProfile,
+.find input {
+  height: 52px;
+  background: #f4f9fc;
+  border: 1px solid #d5e6f2;
+  border-radius: 16px;
+  font-size: 15px;
+}
+.emailField {
+  position: relative;
+}
+.emailField i {
+  position: absolute;
+  left: 14px;
+  bottom: 15px;
+  color: #506984;
+}
+.emailField input {
+  padding-left: 46px;
+}
+.auth .forgot {
+  display: block;
+  margin-left: auto;
+}
+.auth #signin .primary,
+.secondary,
+.copy .primary {
+  min-height: 52px;
+  border-radius: 16px;
+  font-size: 16px;
+}
+.primary {
+  background: linear-gradient(115deg, #0087dd, #006bb9);
+  color: white;
+}
+.secondary {
+  color: #007ac0;
+  border: 1px solid #b9ddf3;
+  background: white;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #506984;
+  justify-content: center;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.divider:before,
+.divider:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #d5e6f2;
+}
+.regline {
+  text-align: center;
+  font-size: 13px;
+  margin: 14px 0;
+}
+.seg {
+  padding: 4px;
+  background: #eaf3f9;
+  border-radius: 16px;
+  gap: 0;
+}
+.seg button {
+  background: transparent;
+  color: #506984;
+  flex: 1;
+  padding: 10px 4px;
+  font-size: 13px;
+}
+.seg .on {
+  color: #007ac0;
+  background: white;
+  box-shadow: 0 2px 6px #0c4c8d17;
+}
+.roleGrid,
+.quick {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.registration {
+  width: 100%;
+  max-width: 510px;
+  max-height: 100dvh;
+  height: 100dvh;
+  border-radius: 0;
+}
+body > header {
+  display: block;
+  margin: 0;
+  padding-top: 20px;
+  min-height: 73px;
+}
+body.entry > header,
+body[data-page="5"] > header,
+body[data-page="10"] > header,
+nav[hidden] {
+  display: none;
+}
+.mobileTop {
+  justify-content: flex-end;
+}
+body:not(.entry) main > h1:first-child {
+  margin-top: -48px;
+  margin-bottom: 20px;
+  max-width: calc(100% - 96px);
+}
+.heroMobile {
+  margin: 0 -20px;
+  padding: 20px 20px 44px;
+  border-radius: 0 0 30px 30px;
+}
+.greet {
+  gap: 12px;
+}
+.greet h1 {
+  font-size: 22px;
+  margin: 1px 0;
+  overflow-wrap: anywhere;
+}
+.greet .tool {
+  margin-left: auto;
+}
+.greet .tool,
+.greet .face {
+  background: #ffffff25;
+  color: white;
+  flex-shrink: 0;
+}
+.next {
+  border-radius: 20px;
+  background: #ffffff20;
+  border: 1px solid #ffffff36;
+  margin-top: 18px;
+  padding: 14px;
+  position: relative;
+}
+.next b,
+.next strong {
+  display: block;
+}
+.next b {
+  font-size: 20px;
+  margin: 4px 0;
+}
+.next small {
+  font-size: 12px;
+}
+.next button {
+  position: absolute;
+  right: 10px;
+  top: 9px;
+  padding: 7px 9px;
+  font-size: 11px;
+  color: #006bb9;
+}
+.quick {
+  grid-template-columns: repeat(4, 1fr);
+  margin: -26px 0 21px;
+}
+.quick button {
+  padding: 12px 0;
+  min-height: 92px;
+  font-size: clamp(9px, 2.65vw, 12px);
+  border-radius: 20px;
+  box-shadow: 0 7px 15px #0c4c8d0e;
+}
+.quick i {
+  display: block;
+  margin: 0 auto 9px;
+  color: #007ac0;
+  width: 26px;
+  height: 26px;
+}
+.pairLine,
+.eventRow,
+.feature {
+  width: 100%;
+  text-align: left;
+  display: block;
+  border: 1px solid #deebf4;
+  border-radius: 20px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+}
+.pairLine div {
+  display: flex;
+  justify-content: space-between;
+  color: #007ac0;
+  font-size: 12px;
+}
+.pairLine em {
+  font-style: normal;
+  color: #05856a;
+}
+.pairLine strong,
+.feature strong,
+.eventRow strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+}
+.pairLine small,
+.eventRow small {
+  font-size: 12px;
+}
+nav {
+  max-width: 600px;
+  border-radius: 22px 22px 0 0;
+  padding: 10px 4px 12px;
+}
+nav button {
+  font-size: clamp(9px, 2.5vw, 11px);
+  padding: 4px 0;
+}
+nav i {
+  display: block !important;
+  margin: 0 auto 5px;
+}
+nav .active {
+  background: transparent;
+  color: #007ac0;
+}
+.chips,
+.weekbar {
+  overflow: auto;
+  scrollbar-width: none;
+  margin: 14px 0;
+}
+.chips button,
+.weekbar button {
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 10px;
+  flex-shrink: 0;
+}
+.weekbar {
+  justify-content: space-between;
+  gap: 3px;
+}
+.weekbar .tool {
+  width: 28px;
+  padding: 0;
+}
+.chips .on {
+  background: #007ac0;
+  color: white;
+}
+.weekDay {
+  margin: 14px 0;
+}
+.weekDay h2 {
+  font-size: 17px;
+}
+.find {
+  margin: 18px 0 10px;
+}
+.find input {
+  flex: 1;
+  background: white;
+}
+.find .tool {
+  height: 52px;
+  width: 52px;
+}
+.feature {
+  border: 0;
+  margin: 14px 0;
+  padding: 22px;
+}
+.feature strong {
+  font-size: 21px;
+  margin: 12px 0;
+}
+.feature b {
+  display: inline-block;
+  background: white;
+  color: #006bb9;
+  padding: 9px 14px;
+  border-radius: 12px;
+  margin-top: 15px;
+}
+.eventRow small:first-child {
+  text-transform: uppercase;
+  color: #007ac0;
+  font-weight: 700;
+  font-size: 11px;
+}
+.eventActions,
+.setting {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.eventActions + h1,
+.feature h1 {
+  margin: 15px 0;
+}
+.profileHead {
+  text-align: center;
+  padding: 26px 0 15px;
+}
+.profileHead .tool {
+  position: absolute;
+  right: 20px;
+}
+.profileHead .face {
+  width: 78px;
+  height: 78px;
+  margin: auto;
+  font-size: 25px;
+}
+.profileHead h2 {
+  margin: 10px 0 0;
+}
+.stats {
+  background: white;
+  border-radius: 18px;
+}
+.stats button {
+  flex: 1;
+  padding: 12px 0;
+}
+.stats b {
+  font-size: 20px;
+}
+.stats small {
+  font-size: 11px;
+}
+.setting {
+  font-size: 14px;
+  color: var(--ink);
+  margin: 7px 0;
+  padding: 7px 0;
+}
+.setting input {
+  appearance: none;
+  background: #c8dfef;
+  width: 44px;
+  height: 26px;
+  border-radius: 20px;
+  padding: 2px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.setting input:checked {
+  background: #007ac0;
+}
+.setting input:before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+}
+.setting input:checked:before {
+  transform: translateX(18px);
+}
+.sheet {
+  margin: auto auto 0;
+  border-radius: 28px 28px 0 0;
+  width: 100%;
+  max-width: 540px;
+  padding: 24px;
+}
+.empty {
+  text-align: center;
+  padding: 60px 10px;
+}
+.empty i {
+  width: 65px;
+  height: 65px;
+  color: #007ac0;
+}
+@media print {
+  body > header,
+  .weekbar,
+  .chips,
+  nav {
+    display: none !important;
+  }
+}
+.symbol svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.entry .copy {
+  padding-bottom: 24px;
+}
+.intro .dots button {
+  min-width: 9px;
+}
+.registration .roleGrid {
+  display: grid;
+}
+.mobileTop {
+  position: relative;
+  width: fit-content;
+  margin-left: auto;
+}
+.next b {
+  font-size: 17px;
+}
+.next {
+  padding-top: 16px;
+}
+.next small {
+  margin-bottom: 7px;
+}
+.weekDay h2 {
+  color: #0c74bc;
+}
+.weekDay {
+  border-radius: 20px;
+  background: white;
+  padding: 14px 12px;
+}
+.weekDay h2 {
+  margin: 0 0 10px;
+}
+.weekDay .lesson {
+  border: 0;
+  border-top: 1px solid #e2edf5;
+  border-radius: 0;
+  padding: 10px 0;
+  margin: 0;
+  box-shadow: none;
+}
+.weekDay .room {
+  font-size: 11px;
+}
+.introArt article {
+  margin-block: 8px;
+}
+.entry.auth main {
+  display: block;
+}
+.heroMobile .greet > div {
+  flex: 1;
+  min-width: 0;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 14px;
+  text-align: left;
+  min-height: 82px;
+  margin: 10px 0;
+  border: 1px solid #deebf4;
+  padding: 16px;
+}
+.notice i {
+  flex-shrink: 0;
+  color: #007ac0;
+}
+.fresh:after {
+  content: "";
+  margin-left: auto;
+  flex-shrink: 0;
+  background: #00a5fa;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.notice span {
+  overflow-wrap: anywhere;
+}
+.profileHead {
+  position: relative;
+}
+.profileHead .tool {
+  right: 0;
+}
+.entry .paper .forgot {
+  margin-left: auto;
+}
+.weekbar .tool i {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 370px) {
+  body:not(.entry) {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+  .heroMobile {
+    margin: 0 -13px;
+  }
+  .weekbar button {
+    font-size: 11px;
+    padding: 9px 3px;
+  }
+  .seg button {
+    font-size: 12px;
+  }
+  .quick {
+    gap: 5px;
+  }
+  .quick button {
+    font-size: 9px;
+  }
+  .greet h1 {
+    font-size: 19px;
+  }
+}
+
+body {
+  font-synthesis: none;
+}
+button,
+.link,
+nav button {
+  font-weight: 600;
+}
+b,
+strong {
+  font-weight: 700;
+}
+h1,
+h2 {
+  letter-spacing: -0.025em;
+}
+.greet h1 {
+  font-size: 20px;
+}
+.greet small {
+  font: 500 12.5px CampusInter;
+  color: #bfe3f7;
+}
+.greet .tool {
+  border-radius: 50%;
+}
+.heroMobile .next {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-top: 15px;
+}
+.next small:first-child {
+  font: 600 10.5px CampusInter;
+  color: #bfe3f7;
+}
+.next b {
+  font: 700 30px/36px CampusInter;
+  margin: 1px 0 6px;
+}
+.next strong {
+  font: 500 14px/21px CampusInter;
+  margin-right: 99px;
+}
+.next small:not(:first-child) {
+  display: block;
+  color: #cfe7f9;
+  margin: 10px 99px 0 0;
+}
+.next button {
+  right: 0;
+  top: auto;
+  bottom: 5px;
+  border-radius: 19px;
+  width: 92px;
+  height: 38px;
+  font-size: 13px;
+}
+.next:has(> strong:nth-child(2)) {
+  min-height: 64px;
+}
+.quick {
+  gap: 10px;
+}
+.quick button {
+  min-height: 96px;
+  font: 600 clamp(9px, 2.94vw, 11.5px) / 15px CampusInter;
+  letter-spacing: -0.025em;
+}
+.quick i.symbol {
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #eaf4fb;
+  margin: 0 auto 8px;
+}
+.pairLine {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  grid-template-rows: 1fr auto;
+  column-gap: 12px;
+  padding: 10px 16px;
+  min-height: 78px;
+  border: 0;
+  color: #0e2238;
+}
+.pairLine div {
+  grid-row: 1/3;
+  display: block;
+  color: inherit;
+  border-right: 1px solid #e9f1f7;
+  margin: 4px 0;
+}
+.pairLine b {
+  font: 700 clamp(11px, 3.55vw, 14px) / 17px CampusInter;
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+}
+.pairLine em {
+  display: block;
+  font: 500 11.5px/15px CampusInter;
+  margin-top: 7px;
+  color: #0b6faf;
+}
+.pairLine strong,
+.mPair strong {
+  font: 600 12.5px/17px CampusInter;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pairLine small,
+.mPair small {
+  font: 400 11px/14px CampusInter;
+  color: #5b7085;
+  margin: 3px 0 0;
+}
+.weekDay {
+  background: none;
+  padding: 0;
+  margin: 18px 0;
+  border: 0;
+  box-shadow: none;
+}
+.weekDay h2 {
+  font: 700 15px/18px CampusInter;
+  color: #0e2238;
+  letter-spacing: 0;
+}
+.weekDay h2 span {
+  font: 500 12px CampusInter;
+  color: #8296aa;
+  margin-left: 8px;
+}
+.weekDay h2.current,
+.weekDay h2.current span {
+  color: #0b6faf;
+}
+.mPair {
+  width: 100%;
+  display: grid;
+  text-align: left;
+  grid-template-columns: 27% 1fr auto;
+  align-items: start;
+  gap: 4px 8px;
+  background: white;
+  border: none;
+  border-radius: 16px;
+  margin: 6px 0;
+  min-height: 64px;
+  padding: 9px 16px;
+  color: #0e2238;
+}
+.mPair time {
+  font: 700 12.5px/17px CampusInter;
+}
+.mPair span {
+  font: 600 9.5px/20px CampusInter;
+  background: #d6eefb;
+  color: #075e9e;
+  border-radius: 10px;
+  padding: 0 7px;
+  max-width: 22vw;
+  overflow-wrap: anywhere;
+}
+.mPair small {
+  grid-column: 2/4;
+  font-size: 10.5px;
+}
+.lesson .time {
+  border-right: none;
+}
+.auth .seg {
+  background: white;
+  padding: 4px;
+  border-radius: 16px;
+}
+.auth .seg button {
+  font: 500 14px CampusInter;
+  color: #5b7085;
+  border-radius: 13px;
+  min-height: 42px;
+}
+.auth .seg .on {
+  font-weight: 600;
+  color: #0e2238;
+  background: #eaf4fb;
+}
+@media (max-width: 360px) {
+  .quick {
+    gap: 5px;
+  }
+  .pairLine,
+  .mPair {
+    padding-inline: 10px;
+  }
+  .mPair {
+    grid-template-columns: 19% 1fr auto;
+  }
+  .pairLine {
+    grid-template-columns: 38% 1fr;
+  }
+}
+
+.auth .seg,
+.weekbar .seg,
+#signin > .tool {
+  background: #f4f9fc;
+}
+#signin > .tool {
+  border-radius: 50%;
+}
+#signin > p {
+  font: 400 14.5px/24px CampusInter;
+}
+.auth .seg .on,
+.weekbar .seg .on {
+  background: white;
+  color: #0e2238;
+  font-weight: 600;
+}
+body:has(.weekbar) .mobileTop .tool {
+  display: none;
+}
+body:has(.weekbar) main > h1 {
+  margin-right: 0;
+}
+.weekbar {
+  background: white;
+  margin-inline: -20px;
+  padding: 0 20px;
+  box-shadow:
+    0 -60px white,
+    0 -90px white;
+  overflow: visible;
+}
+.weekbar .seg {
+  width: min(43vw, 168px);
+  padding: 3px;
+  border-radius: 14px;
+  margin-right: auto;
+}
+.weekbar button {
+  padding: 0 4px;
+  font: 600 13px CampusInter;
+  height: 40px;
+  background: white;
+}
+.weekbar .seg button {
+  flex: 1;
+  height: 34px;
+  min-height: 34px;
+  font-size: 13px;
+  border-radius: 11px;
+}
+.weekbar + .chips button {
+  border-radius: 17px;
+  font: 500 12.5px CampusInter;
+  padding: 0 11px;
+  height: 34px;
+  min-height: 34px;
+}
+.weekbar + .chips button.on {
+  font-weight: 600;
+}
+@media (max-width: 370px) {
+  .weekbar .seg {
+    width: 40vw;
+  }
+  .weekbar button,
+  .weekbar .seg button {
+    font-size: 11px;
+    padding: 0 2px;
+  }
+}
+.weekbar {
+  box-shadow:
+    0 -35px white,
+    0 -65px white,
+    0 -95px white;
+}
+.weekbar .seg button:not(.on) {
+  background: transparent;
+  font-weight: 500;
+}
+
+/* Mobile library M6–M12. Android provides system insets. */
+body[data-page="7"] > header {
+  display: none;
+}
+body[data-page="7"] {
+  --sky: linear-gradient(155deg, #22a8e8, #0b5a9e);
+}
+.catalogTop {
+  background: white;
+  margin: 0 -20px;
+  padding: 12px 20px 20px;
+  position: relative;
+}
+.catalogTop h1 {
+  margin: 0 44px 7px 0;
+  font: 700 26px/31px CampusInter;
+}
+.catalogTop small {
+  display: block;
+  font: 400 12.5px/15px CampusInter;
+  color: #5b7085;
+}
+.catalogTop .face {
+  position: absolute;
+  right: 20px;
+  top: 8px;
+  width: 40px;
+  height: 40px;
+  font: 700 14px CampusInter;
+}
+.catalog .find {
+  display: flex;
+  gap: 8px;
+  position: relative;
+  margin: 0;
+  height: 46px;
+}
+.catalog .find > i {
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  width: 20px;
+  height: 20px;
+  color: #8296aa;
+  pointer-events: none;
+}
+.catalog .find input {
+  width: 0;
+  min-width: 0;
+  padding: 0 10px 0 44px;
+  height: 46px;
+  min-height: 46px;
+  border-radius: 23px;
+  font: 400 13.5px CampusInter;
+  border: 1px solid #dce8f1;
+}
+.catalog .find input::placeholder {
+  color: #8296aa;
+}
+.catalog .find .tool {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: #0c7bbf;
+  color: white;
+}
+.catalog .chips {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+}
+.catalog .chips button,
+.filterForm fieldset span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 13px CampusInter;
+  background: white;
+  border: 1px solid #dce8f1;
+  color: #33475b;
+  border-radius: 17px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.catalog .chips button.on,
+.filterForm input:checked + span {
+  background: #0c7bbf;
+  border-color: #0c7bbf;
+  color: white;
+  font-weight: 600;
+}
+button.feature,
+.evHero,
+.okHead {
+  background:
+    radial-gradient(circle at 89% 17%, #ffffff1a 0 100px, transparent 101px),
+    var(--sky);
+  color: white;
+}
+button.feature {
+  margin: 0 0 14px;
+  border-radius: 22px;
+  display: block;
+  text-align: left;
+  padding: 14px 16px 8px;
+  min-height: 132px;
+  overflow-wrap: anywhere;
+}
+.category,
+.evHero > span {
+  display: inline-block;
+  background: #ffffff30;
+  border-radius: 13px;
+  font: 600 10.5px/22px CampusInter;
+  padding: 0 12px;
+  color: white;
+}
+button.feature strong {
+  font: 700 18px/28px CampusInter;
+  margin: 10px 0 0;
+}
+button.feature small {
+  font: 400 12px/15px CampusInter;
+  color: #cfe7f9;
+  display: block;
+}
+button.feature b {
+  display: block;
+  text-align: center;
+  width: 118px;
+  padding: 0;
+  font: 600 12px/30px CampusInter;
+  border-radius: 15px;
+  margin: 5px 0 0;
+  color: #0b5fa5;
+}
+button.eventRow {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  column-gap: 12px;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  background: white;
+  border: 1px solid #dce8f1;
+  box-shadow: 0 4px 12px #1438540a;
+  border-radius: 18px;
+  margin: 0 0 10px;
+  padding: 9px 11px 10px;
+  min-height: 86px;
+  overflow-wrap: anywhere;
+}
+.eventRow .tileIcon {
+  grid-row: 1/4;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 60px;
+  height: 60px;
+  color: white;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #22a8e8, #0b5a9e);
+}
+.tileIcon i {
+  width: 20px;
+  height: 20px;
+}
+.eventRow .megaphone {
+  background: linear-gradient(150deg, #14b1e6, #0e5490);
+}
+.eventRow .code {
+  background: linear-gradient(150deg, #117dc5, #0b3360);
+}
+.eventRow .category {
+  padding: 0;
+  color: #8296aa;
+  font: 600 9.5px/11px CampusInter;
+  text-transform: uppercase;
+}
+button.eventRow strong {
+  font: 600 13.5px/18px CampusInter;
+  margin: 5px 0 0;
+  color: #0e2238;
+}
+button.eventRow small {
+  font: 400 11px/13px CampusInter;
+  margin: 0;
+  color: #5b7085;
+}
+body nav {
+  border: 0;
+  border-top: 1px solid #dce8f1;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 7px 0 11px;
+  gap: 0;
+  background: white;
+}
+body nav button {
+  font: 500 clamp(9px, 2.7vw, 10.5px) / 17px CampusInter;
+  overflow: visible;
+  color: #5b7085;
+  padding: 0;
+  background: transparent;
+}
+body nav button.active {
+  color: #0b6faf;
+  font-weight: 600;
+  background: transparent;
+}
+body nav button i.symbol {
+  width: 52px;
+  height: 32px;
+  padding: 5px 15px;
+  border-radius: 16px;
+  margin: 0 auto 4px;
+}
+body nav button.active i.symbol {
+  background: #d6eefb;
+}
+.evHero,
+.okHead {
+  margin: 0 -20px;
+  padding: 10px 20px 30px;
+  min-height: 262px;
+  display: block;
+  overflow-wrap: anywhere;
+  position: relative;
+}
+.evHero .tool {
+  color: white;
+  background: #ffffff30;
+  border-radius: 50%;
+}
+.evHero .eventActions {
+  margin: 0 -4px 16px;
+}
+.evHero > span {
+  font: 600 11.5px/26px CampusInter;
+  margin-right: 9px;
+}
+.evHero h1 {
+  font: 700 23px/30px CampusInter;
+  margin: 12px 0 42px;
+}
+.evHero p,
+.okHead p {
+  color: #cfe7f9;
+  font: 500 12.5px/16px CampusInter;
+  margin: 0;
+}
+.evBody {
+  padding: 18px 0 26px;
+  font: 400 12.5px/21px CampusInter;
+  color: #33475b;
+  overflow-wrap: anywhere;
+}
+.evBody h2 {
+  font-size: 15.5px;
+  margin: 24px 0 6px;
+}
+.evBody p {
+  margin: 4px 0 9px;
+  font: 400 12.5px/21px CampusInter;
+}
+.evBody i,
+.okNote i {
+  color: #0c7bbf;
+  width: 16px;
+  height: 16px;
+}
+.evFacts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.infoLine {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  align-items: center;
+}
+.infoLine i,
+.okHead i {
+  grid-row: 1/3;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #eaf4fb;
+  color: #0c7bbf;
+}
+.infoLine small,
+.host small,
+.cta small {
+  display: block;
+  font: 500 11px/16px CampusInter;
+  color: #5b7085;
+}
+.infoLine strong,
+.capacity,
+.host {
+  font: 600 12.5px/18px CampusInter;
+  color: #0e2238;
+}
+.capacity {
+  margin: 22px 0 15px;
+}
+.capacity small {
+  float: right;
+  font: 400 11.5px CampusInter;
+}
+.capacity progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: #0c7bbf;
+  margin-top: 7px;
+}
+.host {
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: white;
+  min-height: 56px;
+  margin-bottom: 10px;
+}
+.host span {
+  float: left;
+  margin-right: 12px;
+  color: white;
+  background: var(--sky);
+  width: 40px;
+  line-height: 40px;
+  border-radius: 50%;
+  text-align: center;
+}
+.cta {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  width: min(600px, 100%);
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: white;
+  border-top: 1px solid #dce8f1;
+  font: 700 15px CampusInter;
+}
+.cta button,
+.okCard ~ button:not(.link),
+.filterForm .row button {
+  border-radius: 26px;
+  min-height: 54px;
+}
+.cta button {
+  width: 60%;
+  padding: 6px;
+}
+.okHead {
+  text-align: center;
+  min-height: 288px;
+  padding-top: 48px;
+}
+.okHead i {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: white;
+  padding: 20px;
+}
+.okHead h1 {
+  margin: 16px 0 0;
+  font: 700 26px/39px CampusInter;
+}
+.okCard {
+  position: relative;
+  background: white;
+  border-radius: 24px;
+  margin: -36px 0 24px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.okCard h2 {
+  font-size: 17px;
+  min-height: 68px;
+  border-bottom: 1px solid #e9f1f7;
+  margin: 0;
+}
+.okCard .infoLine {
+  margin: 18px 0;
+  grid-template-columns: 46px 1fr;
+}
+.okNote {
+  background: #ddf5ec;
+  color: #066b4a;
+  padding: 16px;
+  font-size: 13px;
+  border-radius: 14px;
+}
+.filterForm fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  border: 0;
+  padding: 0;
+  margin: 16px 0;
+  gap: 8px;
+  min-width: 0;
+}
+.filterForm legend {
+  font: 600 11px CampusInter;
+  text-transform: uppercase;
+  color: #8296aa;
+  margin: 0 0 8px;
+}
+.filterForm fieldset label {
+  position: relative;
+  margin: 0;
+  display: block;
+}
+.filterForm fieldset input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  inset: 0;
+}
+.filterForm input:focus-visible + span {
+  outline: 2px solid #0c7bbf;
+}
+.filterForm .setting {
+  font: 600 13px CampusInter;
+  margin: 8px 0;
+}
+.filterForm .row {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding: 10px 0;
+}
+@media (max-width: 370px) {
+  .catalog .chips {
+    gap: 5px;
+  }
+  .catalog .chips button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .catalog .find input {
+    font-size: 12px;
+    padding-left: 36px;
+  }
+  .catalog .find > i {
+    left: 10px;
+  }
+  .eventRow .tileIcon {
+    width: 48px;
+    height: 48px;
+  }
+  button.eventRow {
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+}
+
+.profileHead {
+  margin: 0 -20px;
+  padding: 36px 54px 36px 112px;
+  text-align: left;
+  min-height: 172px;
+  background:
+    radial-gradient(circle at 88% 0%, #ffffff13 0 100px, transparent 101px),
+    linear-gradient(145deg, #0c82c6, #0a4273);
+  color: white;
+  overflow-wrap: anywhere;
+}
+.profileHead .tool {
+  right: 20px;
+  top: 14px;
+  border-radius: 50%;
+  background: #ffffff25;
+  color: white;
+}
+.profileHead .face {
+  position: absolute;
+  left: 20px;
+  top: 36px;
+  width: 76px;
+  height: 76px;
+  font: 700 27px CampusInter;
+  border: 2px solid #ffffff50;
+}
+.profileHead h2 {
+  font: 700 21px/25px CampusInter;
+  margin: 8px 0 5px;
+  color: white;
+}
+.profileHead small {
+  color: #cfe7f9;
+  font: 400 13px/16px CampusInter;
+}
+.profileBadge {
+  display: block;
+  background: #ffffff30;
+  width: fit-content;
+  border-radius: 12px;
+  padding: 0 10px;
+  font: 600 11px/24px CampusInter;
+  margin-top: 8px;
+}
+.stats {
+  background: none;
+  margin: 12px 0;
+  gap: 0;
+}
+.stats button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 0;
+  padding: 3px 0;
+  background: transparent;
+}
+.stats button + button {
+  border-left: 1px solid #dce8f1;
+}
+.stats b {
+  font: 700 22px CampusInter;
+}
+.stats small {
+  font: 400 11px CampusInter;
+}
+body[data-page="10"] main .eventRow {
+  min-height: 74px;
+  grid-template-columns: 54px 1fr;
+}
+body[data-page="10"] .eventRow .tileIcon {
+  width: 54px;
+  height: 54px;
+}
+body[data-page="9"] > header {
+  display: none;
+}
+.noticeTop {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background: white;
+  margin: 0 -20px 16px;
+  padding: 14px 20px 10px;
+}
+.noticeTop h1 {
+  margin: 0;
+  font-size: clamp(20px, 6.66vw, 26px);
+}
+.noticeTop > .link {
+  font-size: 12.5px;
+  padding: 0;
+}
+.noticeTop .chips {
+  grid-column: 1/-1;
+  margin: 12px 0 0;
+}
+.noticeTop .chips button,
+#matches .empty button {
+  border-radius: 22px;
+}
+button.notice {
+  border-radius: 18px;
+  min-height: 84px;
+  margin: 8px 0;
+  gap: 12px;
+  padding: 12px;
+  font: 600 13px/16px CampusInter;
+}
+.notice i {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  padding: 9px;
+  background: #eaf4fb;
+}
+.notice small {
+  font: 400 11.5px/17px CampusInter;
+}
+#matches .empty {
+  padding: 36px 10px;
+  text-align: center;
+  background: none;
+  overflow-wrap: anywhere;
+  border: 0;
+}
+#matches .empty i {
+  color: #0c7bbf;
+  width: 84px;
+  height: 84px;
+  background: white;
+  border-radius: 50%;
+  padding: 12px;
+}
+#matches .empty .primary {
+  min-height: 52px;
+}
+#matches .empty small {
+  display: block;
+  margin: 16px auto 10px;
+}
+#matches .empty button:not(.primary) {
+  font-size: 12px;
+  padding: 10px;
+}
+button.feature .category {
+  display: table;
+}
+@media (max-width: 360px) {
+  .stats button {
+    flex-direction: column;
+  }
+  .profileHead h2 {
+    font-size: 17px;
+  }
+  .profileHead .tool {
+    right: 8px;
+  }
+  .profileHead {
+    padding-left: 100px;
+  }
+  .profileHead .face {
+    left: 12px;
+  }
+  .noticeTop > .link {
+    font-size: 11px;
+  }
+}
+
+/* The Android window reserves the top 48dp (or the larger display cutout). */
+body {
+  --brandFill:
+    radial-gradient(circle at 94% 3%, #ffffff12 0 145px, transparent 146px),
+    radial-gradient(circle at 6% 94%, #ffffff0c 0 128px, transparent 129px),
+    linear-gradient(160deg, #0c74bc, #0a3f6e);
+}
+body.entry.splash main,
+.missing,
+.introArt,
+.heroMobile,
+.profileHead {
+  background: var(--brandFill);
+  color: white;
+}
+body.entry.splash main {
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 32.64dvh;
+  position: relative;
+}
+.splash .brand {
+  font: 700 34px/50px CampusInter;
+  gap: 14px;
+  color: white;
+  margin: 0;
+}
+.splash .brand img {
+  width: 88px;
+  height: 88px;
+}
+.splash p {
+  color: #bfe3f7;
+  font: 400 14.5px/23px CampusInter;
+  margin: 2px 0 0;
+}
+.splash progress {
+  width: 140px;
+  height: 5px;
+  appearance: none;
+  margin: 15.9dvh 0 11px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.splash progress::-webkit-progress-bar {
+  background: #ffffff35;
+}
+.splash progress::-webkit-progress-value {
+  background: white;
+  border-radius: 3px;
+}
+.splash small,
+.splash footer {
+  color: #bfe3f7;
+  font: 400 12.5px/20px CampusInter;
+}
+.splash footer {
+  position: absolute;
+  bottom: 26px;
+  font-weight: 600;
+}
+body.entry.intro {
+  background: #f4f9fc;
+}
+.introArt {
+  min-height: 422px;
+  padding: 102px 36px 44px 40px;
+  display: block;
+  border-radius: 0;
+}
+.introArt article,
+.introArt article + article {
+  transform: none;
+  background: #ffffff24;
+  border-radius: 22px;
+  color: white;
+  padding: 16px 16px 14px 22px;
+  box-shadow: none;
+  margin: 0 28px 14px 0;
+  min-height: 92px;
+}
+.introArt article + article {
+  margin: 0 0 32px 28px;
+  min-height: 84px;
+  background: #ffffff1a;
+  padding-top: 14px;
+}
+.introArt article small:first-child {
+  color: #bfe3f7;
+  font: 600 11px/13px CampusInter;
+  margin: 0 0 7px;
+}
+.introArt article b {
+  font: 600 15.5px/22px CampusInter;
+  letter-spacing: -0.02em;
+}
+.introArt article small:last-child {
+  color: #cfe7f9;
+  font: 400 12px/15px CampusInter;
+  margin-top: 4px;
+}
+.subjects {
+  display: flex;
+  gap: 8px;
+}
+.subjects span {
+  background: #ffffff29;
+  padding: 0 16px;
+  border-radius: 17px;
+  font: 600 13px/34px CampusInter;
+}
+.copy {
+  padding: 38px 28px 4px;
+}
+.copy h1 {
+  font: 700 clamp(24px, 7.68vw, 30px) / 34px CampusInter;
+  letter-spacing: -0.036em;
+  margin: 0;
+}
+.copy p {
+  margin: 22px 0 30px;
+  line-height: 24px;
+  min-height: 72px;
+  color: #5b7085;
+}
+.copy .dots {
+  height: 8px;
+  margin: 0 auto 22px;
+}
+.copy .dots .on {
+  width: 30px;
+}
+.entry .copy .primary,
+.auth #signin .primary,
+#signup .primary,
+.evBody + .cta .primary,
+.filterForm button.primary,
+body .okCard ~ .primary {
+  background: #0c7bbf;
+  border-radius: 26px;
+  min-height: 56px;
+  font: 600 15.5px CampusInter;
+  margin: 0;
+}
+.copy .link {
+  margin: 12px 0 0;
+  padding: 0;
+  font: 600 14px/22px CampusInter;
+}
+.auth #signin,
+dialog.registration {
+  margin: 0 auto;
+  padding: 10px 20px 12px;
+  background: white;
+  max-width: 520px;
+  border: 0;
+  box-shadow: none;
+}
+.auth #signin > .tool,
+dialog.registration header .tool {
+  margin-left: -4px;
+  background: #f4f9fc;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+}
+#signin h1,
+dialog.registration header h1 {
+  font: 700 30px/36px CampusInter;
+  letter-spacing: -0.035em;
+  margin: 24px 0 8px;
+}
+#signin > p,
+dialog.registration header p {
+  font: 400 14.5px/24px CampusInter;
+  color: #5b7085;
+  margin: 0 0 28px;
+}
+#signin .seg {
+  margin: 0 0 30px;
+}
+#signin > label,
+#signup > label {
+  display: block;
+  position: relative;
+  font: 500 13px/16px CampusInter;
+  color: #0e2238;
+  margin: 0 0 20px;
+}
+#signin input,
+#signup label:not(.consent) input {
+  display: block;
+  height: 56px;
+  margin: 6px 0 0;
+  border-radius: 14px;
+  border: 1px solid #dce8f1;
+  background: white;
+  font: 400 14px CampusInter;
+}
+#signin .pwd button {
+  top: 50%;
+  transform: translateY(-50%);
+  bottom: auto;
+}
+#signin .forgot {
+  margin: -2px 0 34px auto;
+  padding: 0;
+  font: 600 13.5px/16px CampusInter;
+}
+#signin .divider {
+  margin: 21px 0 14px;
+  font: 400 13px/21px CampusInter;
+}
+#signin .secondary,
+.okCard ~ .secondary {
+  border-radius: 26px;
+  border: none;
+  background: #eaf4fb;
+  min-height: 54px;
+  color: #0b6faf;
+}
+#signin .regline {
+  margin: 54px 0 0;
+  font: 400 14px/20px CampusInter;
+  color: #5b7085;
+}
+#signin .regline .link {
+  font-size: 14px;
+}
+dialog.registration {
+  inset: 0;
+  max-width: min(100%, 520px);
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: auto;
+}
+dialog.registration header {
+  display: block;
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: white;
+}
+dialog.registration header h1 {
+  margin-top: 22px;
+}
+dialog.registration header p {
+  line-height: 18px;
+  margin-bottom: 30px;
+}
+#signup > label.extraField {
+  display: none;
+}
+#signup > label.signupInput {
+  margin-bottom: 18px;
+}
+#signup > label.signupInput:nth-child(3) {
+  margin-bottom: 8px;
+}
+.signupInput i {
+  position: absolute;
+  left: 16px;
+  bottom: 17px;
+  color: #8296aa;
+}
+.signupInput:nth-child(3) i {
+  right: 16px;
+  left: auto;
+}
+#signup .signupInput input {
+  padding-left: 46px;
+}
+#signup .signupInput:nth-child(3) input {
+  padding: 0 48px 0 14px;
+}
+#signup small {
+  font: 400 11.5px/14px CampusInter;
+  color: #8296aa;
+}
+.departments {
+  margin: 24px 0 20px;
+  font: 500 13px/16px CampusInter;
+}
+.departments button {
+  height: 40px;
+  border-radius: 20px;
+  border: 1px solid #dce8f1;
+  margin: 8px 8px 0 0;
+  font: 500 13.5px CampusInter;
+  padding: 0 12px;
+}
+.departments .on {
+  background: #0c7bbf;
+  color: white;
+}
+#signup label.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font: 400 11.5px/18px CampusInter;
+  color: #5b7085;
+  margin: 0 0 22px;
+}
+#signup .consent input {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 2px 0 0;
+  accent-color: #0c7bbf;
+  flex: none;
+}
+.signFoot {
+  font: 400 13.5px/21px CampusInter;
+  color: #5b7085;
+  margin: 20px 0 17px;
+}
+.signFoot button {
+  padding: 0;
+  float: right;
+}
+.signFoot + small {
+  text-align: center;
+}
+.extraToggle {
+  margin-top: 26px;
+}
+body:has(.missing) > header,
+body:has(.missing) > nav {
+  display: none;
+}
+body:has(.missing) {
+  padding-bottom: 0;
+}
+.missing {
+  margin: 0 -20px;
+  min-height: 100dvh;
+  padding: 14px 20px 16px;
+}
+.missing .brand {
+  color: white;
+  font: 700 20px CampusInter;
+  gap: 10px;
+}
+.missing .brand img {
+  width: 40px;
+  height: 40px;
+}
+.digits {
+  margin: 88px 0 28px;
+  font: 800 132px/132px CampusInter;
+  position: relative;
+}
+.digits article {
+  position: absolute;
+  right: 0;
+  top: -40px;
+  background: #ffffff1f;
+  border-radius: 20px;
+  width: min(250px, 80%);
+  padding: 12px 18px;
+  font: 600 14px/20px CampusInter;
+  backdrop-filter: blur(14px);
+}
+.missing small {
+  font: 600 11.5px/14px CampusInter;
+  color: #bfe3f7;
+}
+.missing h1 {
+  font: 700 clamp(29px, 8.7vw, 34px) / 37px CampusInter;
+  margin: 12px 0 30px;
+  max-width: 305px;
+}
+.missing p {
+  font: 400 14px/21px CampusInter;
+  color: #cfe7f9;
+  margin: 0 0 37px;
+}
+.missing .wide {
+  height: 56px;
+  border-radius: 28px;
+  background: white;
+  color: #0b5fa5;
+  margin: 0 0 12px;
+  font: 600 15.5px CampusInter;
+}
+.missing .wide i {
+  float: left;
+  margin-left: 10px;
+}
+.missing .outline {
+  border: 1px solid white;
+  background: none;
+  color: white;
+  margin-bottom: 36px;
+}
+.missing .hint {
+  background: #ffffff20;
+  border-radius: 21px;
+  color: white;
+  margin: 9px 10px 0 0;
+  width: 43%;
+  height: 42px;
+  font: 500 13.5px CampusInter;
+}
+.missing .hint i {
+  float: right;
+  width: 16px;
+  height: 16px;
+}
+.heroMobile {
+  padding: 14px 20px 36px;
+  min-height: 222px;
+  border-radius: 0;
+}
+.heroMobile .next {
+  margin-top: 14px;
+}
+.quick button:nth-child(2) i {
+  background: #ddf5ec;
+  color: #066b4a;
+}
+.quick button:nth-child(3) i {
+  background: #fff4dc;
+  color: #a26300;
+}
+.quick button:nth-child(4) i {
+  background: #d6eefb;
+}
+.eventMini {
+  background: linear-gradient(155deg, #22a8e8, #0b5a9e);
+  color: white;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 20px;
+}
+.eventMini small {
+  color: #cfe7f9;
+  font: 400 11.5px/14px CampusInter;
+}
+.eventMini strong {
+  display: block;
+  font: 600 15px/18px CampusInter;
+  margin: 4px 0;
+}
+.logoutRow {
+  color: #a82c3a;
+  text-align: left;
+  font: 600 14px CampusInter;
+  border-radius: 16px;
+  height: 52px;
+}
+.logoutRow i {
+  margin: 0 10px 0 4px;
+}
+body[data-page="10"] main .card:has(.setting) {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+body[data-page="10"] .setting {
+  height: 50px;
+  margin: 0;
+  border-bottom: 1px solid #dce8f1;
+}
+body[data-page="10"] main h2:not(.profileHead h2) {
+  font-size: 17px;
+}
+body nav {
+  height: 60px;
+  padding: 7px 0 0;
+  align-items: flex-start;
+}
+body[data-page="0"] > header {
+  padding-top: 10px;
+  min-height: 62px;
+}
+body[data-page="0"]:has(.weekbar) main > h1:first-child {
+  margin-bottom: 19px;
+  line-height: 31px;
+}
+body .weekbar {
+  margin-bottom: 12px;
+}
+body .weekbar + .chips {
+  margin: 12px 0 14px;
+}
+.weekbar + .chips + .weekDay {
+  margin-top: 14px;
+}
+@media (max-width: 365px) {
+  .introArt {
+    padding: 44px 22px 30px;
+    min-height: 0;
+  }
+  .copy {
+    padding: 24px 20px 8px;
+  }
+  .subjects span {
+    padding: 0 12px;
+  }
+  .departments button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  #signin h1,
+  dialog.registration header h1 {
+    font-size: 26px;
+  }
+  .digits {
+    font-size: 112px;
+  }
+}
+
+.introArt article:first-child {
+  margin-top: 0;
+}
+.introArt article + article {
+  padding-bottom: 10px;
+}
+body.entry.intro main {
+  padding-bottom: 0;
+}
+.copy {
+  padding-bottom: 0;
+}
+#signin > p {
+  letter-spacing: -0.045em;
+}
+#signin .regline {
+  margin: 49px 0 0;
+}
+.auth #signin {
+  padding-bottom: 0;
+}
+#signin .divider {
+  margin-bottom: 9px;
+}
+#signin > .secondary {
+  margin-top: 0;
+}
+.heroMobile {
+  padding-bottom: 35px;
+}
+.quick {
+  margin-bottom: 19px;
+}
+.mPair {
+  padding-block: 8px;
+  row-gap: 0;
+  grid-template-rows: minmax(28px, auto) auto;
+}
+.mPair small {
+  margin: 0;
+}
+.catalogTop {
+  padding-bottom: 19px;
+}
+button.feature {
+  padding-block: 14px 8px;
+  line-height: normal;
+}
+button.feature .category {
+  display: block;
+  width: fit-content;
+  line-height: 22px;
+}
+button.feature strong {
+  margin: 10px 0 0;
+}
+button.feature small {
+  margin: 0;
+}
+button.feature b {
+  margin-top: 5px;
+}
+.cta {
+  padding: 8px 20px;
+}
+.evBody h2 {
+  margin-top: 13px;
+}
+.evBody .host {
+  margin-top: 22px;
+}
+.evBody .capacity {
+  margin-top: 28px;
+}
+.okCard {
+  min-height: 356px;
+}
+.okCard .infoLine {
+  min-height: 38px;
+}
+.okCard ~ button.secondary {
+  margin: 8px 0 0;
+  height: 52px;
+}
+.okCard ~ button.link {
+  margin: 4px 0;
+  padding: 0;
+  min-height: 20px;
+  font-size: 12.5px;
+}
+.noticeTop h1 {
+  line-height: 31px;
+}
+.noticeTop .chips {
+  margin-top: 13px;
+}
+.noticeTop .chips button {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid #dce8f1;
+  font: 500 13px CampusInter;
+}
+.noticeTop .chips .on {
+  border-color: #0c7bbf;
+}
+.notice {
+  position: relative;
+  align-items: flex-start;
+}
+.notice span {
+  flex: 1;
+}
+.notice span small:first-child {
+  margin-top: 4px;
+}
+.notice span small:last-child {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font: 500 10px CampusInter;
+  color: #8296aa;
+}
+.notice.n2 i {
+  background: #ddf5ec;
+  color: #066b4a;
+}
+.notice.n0 i {
+  background: #fff4dc;
+  color: #a26300;
+}
+.notice.fresh:after {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+}
+.notice span {
+  padding-right: 38px;
+}
+.stats {
+  margin-bottom: 8px;
+}
+.profileHead .face {
+  border-radius: 50%;
+}
+.missing .hint {
+  margin-top: 5px;
+}
+dialog.sheet {
+  height: min(576px, 95dvh);
+  padding: 28px 20px 0;
+  max-height: 95dvh;
+  border-radius: 28px 28px 0 0;
+}
+.sheet header {
+  height: 34px;
+  margin: 0 0 20px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sheet header strong {
+  font: 700 22px CampusInter;
+  margin-right: auto;
+}
+.sheet header button.link {
+  font-size: 13.5px;
+  width: auto;
+  background: none;
+  padding: 0;
+}
+.sheet header button:last-child {
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+}
+.sheet fieldset label[hidden] {
+  display: none;
+}
+.sheet .filterForm fieldset {
+  margin: 0 0 18px;
+}
+.sheet .filterForm fieldset legend {
+  margin-bottom: 9px;
+}
+.sheet .filterForm fieldset span {
+  padding-inline: 11px;
+}
+.sheet .filterForm > .setting {
+  position: relative;
+  display: block;
+  padding: 20px 52px 6px 0;
+  border-top: 1px solid #e9f1f7;
+  font: 600 14px/17px CampusInter;
+}
+.sheet .setting small {
+  font: 400 11.5px/14px CampusInter;
+  margin-top: 5px;
+}
+.sheet #free {
+  position: absolute;
+  top: 20px;
+  right: 0;
+}
+.sheet details summary {
+  color: #5b7085;
+  font: 500 12px/22px CampusInter;
+}
+.sheet .filterForm .row {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 12px;
+  border-top: 1px solid #e9f1f7;
+  margin: 12px 0 0;
+  padding: 19px 0 8px;
+}
+.catalog:has(.noMatch) .catalogTop small,
+.catalog:has(.noMatch) .find button,
+.catalog:has(.noMatch) > .chips {
+  display: none;
+}
+.catalog:has(.noMatch) .catalogTop {
+  padding-bottom: 13px;
+}
+#matches .noMatch {
+  margin: 0 auto;
+  padding: 0 0 12px;
+}
+.searchArt {
+  height: 274px;
+  position: relative;
+  background: radial-gradient(
+    ellipse 92px 78px at 50% 57%,
+    #eaf4fb 99%,
+    transparent
+  );
+}
+.searchArt span {
+  width: 62px;
+  height: 78px;
+  position: absolute;
+  left: 41%;
+  top: 104px;
+  border-radius: 9px;
+  border: 2px solid #c4d5e3;
+  background: white;
+}
+.searchArt span:before {
+  content: "";
+  position: absolute;
+  inset: 17px 9px;
+  background: repeating-linear-gradient(#dce8f1 0px 3px, transparent 3px 12px);
+}
+#matches .searchArt i {
+  position: absolute;
+  z-index: 1;
+  left: 51%;
+  top: 144px;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+}
+#matches .noMatch h2 {
+  font: 700 22px/33px CampusInter;
+  margin: 0;
+}
+#matches .noMatch p {
+  font: 400 13px/22px CampusInter;
+  color: #5b7085;
+  margin: 3px 24px 8px;
+}
+#matches .noMatch button.primary {
+  width: 89%;
+  margin: 0 auto;
+}
+#matches .noMatch small {
+  font: 600 10.5px/17px CampusInter;
+  color: #8296aa;
+  margin: 22px 0 10px;
+}
+#matches .noMatch button:not(.primary) {
+  padding: 0 9px;
+  height: 34px;
+  border: 1px solid #dce8f1;
+  margin-right: 3px;
+}
+@media (max-height: 600px) {
+  .searchArt {
+    display: none;
+  }
+  #matches .noMatch {
+    padding: 14px 0;
+  }
+}
+
+.introArt {
+  padding-top: 92px;
+}
+#signin .divider {
+  margin-bottom: 14px;
+}
+.greet h1 {
+  line-height: 24px;
+}
+.heroMobile .next {
+  margin-top: 12px;
+}
+.heroMobile .next small:first-child {
+  display: block;
+  line-height: 13px;
+}
+.heroMobile .next b {
+  margin: 3px 0 8px;
+}
+.heroMobile .next strong {
+  min-height: 28px;
+}
+.heroMobile .next button {
+  top: 68px;
+  bottom: auto;
+}
+.heroMobile .next:not(:has(b)) button {
+  top: 16px;
+}
+.heroMobile {
+  padding-bottom: 28px;
+}
+body[data-page="5"] .section {
+  margin-bottom: 9px;
+}
+body[data-page="5"] .section h2 {
+  font: 700 19px/23px CampusInter;
+}
+body[data-page="5"] .pairLine + .section {
+  margin: 11px 0 5px;
+}
+.eventMini {
+  padding: 9px 14px;
+  height: auto;
+  min-height: 72px;
+  line-height: normal;
+}
+.eventMini strong {
+  margin: 4px 0 3px;
+}
+.mPair strong {
+  line-height: 15px;
+}
+.catalog:has(.noMatch) h1 {
+  margin-bottom: 0;
+}
+.sheet .filterForm fieldset:nth-child(2) span {
+  padding: 0 14px;
+}
+.sheet .filterForm fieldset {
+  margin-bottom: 16px;
+}
+.sheet .filterForm details {
+  margin: 0;
+}
+.okCard .okNote {
+  margin: 22px -4px 0;
+  padding: 10px 12px;
+  min-height: 64px;
+  font: 600 12.5px/16px CampusInter;
+}
+.okNote i {
+  float: left;
+  margin-right: 10px;
+  color: #066b4a;
+}
+.okNote small {
+  display: block;
+  font: 400 11px/17px CampusInter;
+  margin: 4px 0 0 26px;
+  color: inherit;
+}
+body[data-page="10"] .stats + .section {
+  margin-top: 16px;
+}
+body[data-page="10"] .eventRow {
+  padding: 9px;
+  min-height: 74px;
+}
+body[data-page="10"] .eventRow strong {
+  margin-top: 3px;
+}
+body .cta {
+  padding-top: 7px;
+}
+body.entry.splash main {
+  background:
+    radial-gradient(circle at 93% 4%, #ffffff0e 0 140px, transparent 141px),
+    radial-gradient(circle at 7% 92%, #ffffff0d 0 130px, transparent 131px),
+    linear-gradient(#0c74bc, #0a3f6e);
+}
+@media (max-width: 365px) {
+  .introArt {
+    padding-top: 44px;
+  }
+  .heroMobile .next button {
+    top: auto;
+    bottom: 1px;
+  }
+}
+
+.okCard {
+  padding-bottom: 16px;
+}
+.okCard .okNote {
+  margin-top: 20px;
+}
+body .okCard ~ button.primary {
+  min-height: 54px;
+}
+body .okCard ~ button.secondary {
+  min-height: 52px;
+  margin-top: 10px;
+}
+body .okCard ~ button.link {
+  line-height: 16px;
+  min-height: 16px;
+  margin-top: 6px;
+}
+body .okCard ~ button.link:last-of-type {
+  margin-top: 18px;
+}
+.introArt {
+  align-content: start;
+  padding-top: 102px;
+}
+.introArt article + article {
+  padding-bottom: 9px;
+}
+@media (max-width: 365px) {
+  .introArt {
+    padding-top: 44px;
+  }
+}
+
+/* Mobile backgrounds use the Figma gradient axes and ellipse bounds.
+   The top 48dp are reserved for the Android status bar. */
+body.entry.splash main,
+.missing,
+.introArt,
+.heroMobile,
+.profileHead,
+.evHero,
+.okHead {
+  background-color: #0c74bc;
+  background-image: var(--spotA), var(--spotB), var(--paint);
+  background-size: 100% calc(100% + 48px);
+  background-position: 0 -48px;
+  background-repeat: no-repeat;
+  --paint: linear-gradient(
+    var(--angle, 105deg),
+    #0c74bc 25.55%,
+    #0a3f6e 98.54%
+  );
+}
+body.entry.splash main {
+  --spotA: radial-gradient(
+    circle 180px at calc(100% - 20px) 60px,
+    #ffffff0f 99.5%,
+    transparent
+  );
+  --spotB: radial-gradient(
+    circle 160px at 40px calc(100% - 76px),
+    #ffffff0d 99.5%,
+    transparent
+  );
+}
+.introArt,
+.missing {
+  --spotA: radial-gradient(
+    circle 165px at calc(100% - 25px) 55px,
+    #ffffff12 99.5%,
+    transparent
+  );
+  --spotB: radial-gradient(
+    circle 130px at 20px 450px,
+    #ffffff0d 99.5%,
+    transparent
+  );
+  --angle: 115.5deg;
+}
+.missing {
+  --angle: 105deg;
+  --spotA: radial-gradient(
+    circle 165px at calc(100% - 25px) 55px,
+    #ffffff0f 99.5%,
+    transparent
+  );
+  --spotB: radial-gradient(
+    circle 150px at 30px calc(100% - 126px),
+    #ffffff0d 99.5%,
+    transparent
+  );
+}
+.heroMobile {
+  --angle: 129.7deg;
+  --spotA: radial-gradient(
+    circle 140px at calc(100% - 10px) 50px,
+    #ffffff12 99.5%,
+    transparent
+  );
+  --spotB: radial-gradient(
+    circle 100px at 20px 290px,
+    #ffffff0d 99.5%,
+    transparent
+  );
+}
+.profileHead {
+  --angle: 135.5deg;
+  --spotA: radial-gradient(
+    circle 140px at calc(100% - 20px) 50px,
+    #ffffff12 99.5%,
+    transparent
+  );
+  --spotB: linear-gradient(transparent, transparent);
+}
+.evHero,
+.okHead {
+  --paint: linear-gradient(155deg, #22a8e8 13.14%, #0b5a9e 86.13%);
+  --spotA: radial-gradient(
+    circle 140px at calc(100% - 30px) 60px,
+    #ffffff1a 99.5%,
+    transparent
+  );
+  --spotB: radial-gradient(
+    circle 110px at 20px 280px,
+    #ffffff12 99.5%,
+    transparent
+  );
+}
+.okHead {
+  --spotA: radial-gradient(
+    circle 140px at calc(100% - 20px) 60px,
+    #ffffff1a 99.5%,
+    transparent
+  );
+  --spotB: radial-gradient(
+    circle 100px at 20px 320px,
+    #ffffff12 99.5%,
+    transparent
+  );
+}
+button.feature,
+.eventMini {
+  background:
+    radial-gradient(
+      circle 100px at calc(100% - 40px) 30px,
+      #ffffff1a 99.5%,
+      transparent
+    ),
+    linear-gradient(168deg, #22a8e8 13.14%, #0b5a9e 86.13%);
+}
+.splash .brand img {
+  border-radius: 26px;
+}
+.missing .brand img {
+  border-radius: 12px;
+}
+.missing .digits article {
+  backdrop-filter: none;
+  background: #ffffff1f;
+}
+.missing .hint {
+  font-weight: 500;
+}
+.introArt .subjects span {
+  padding: 0;
+  text-align: center;
+  width: 46px;
+}
+.introArt .subjects span:nth-child(2) {
+  width: 79px;
+}
+.introArt .subjects span:nth-child(3) {
+  width: 104px;
+}
+#signin .seg .on {
+  background: #fff;
+  color: #0e2238;
+}
+#signin .seg button:not(.on) {
+  background: transparent;
+  color: #5b7085;
+}
+#signin .emailField i,
+#signup .signupInput i {
+  height: 20px;
+  width: 20px;
+  bottom: 18px;
+}
+#signup .departments button {
+  font-weight: 500;
+}
+#signup .departments .on {
+  font-weight: 600;
+}
+#signup .consent input {
+  appearance: none;
+  border: 1px solid #c4d5e3;
+  border-radius: 6px;
+  background: #fff;
+  padding: 0;
+}
+#signup .consent input:checked {
+  background: #0c7bbf;
+  border-color: #0c7bbf;
+}
+#signup .consent input:checked:after {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin: 2px auto;
+}
+#signup .consent {
+  cursor: pointer;
+}
+#signup .signupInput input {
+  border: 1px solid #dce8f1;
+}
+.greet h1 {
+  margin-top: 1px;
+}
+.heroMobile .next strong {
+  min-height: 34px;
+  max-width: 236px;
+}
+.heroMobile .next small:not(:first-child) {
+  margin-top: 4px;
+}
+.mPair {
+  grid-template-columns: 86px minmax(0, 1fr) 56px;
+  column-gap: 8px;
+  padding-right: 16px;
+}
+.mPair span {
+  justify-self: start;
+  min-width: 48px;
+  text-align: center;
+  line-height: 20px;
+}
+.mPair strong {
+  line-height: 16px;
+}
+.mPair small {
+  line-height: 13px;
+  margin-top: 2px;
+}
+.pairLine em {
+  color: #0b6faf;
+}
+.evHero h1 {
+  max-width: 330px;
+}
+.evHero p {
+  margin-top: 10px;
+}
+.evBody .evFacts {
+  min-height: 46px;
+}
+.evBody h2 {
+  margin-top: 24px;
+  font: 700 15.5px/19px CampusInter;
+}
+.evBody h2 + p {
+  margin-top: 7px;
+}
+.evBody > strong {
+  font: 600 13px/16px CampusInter;
+}
+.evBody > strong ~ p {
+  margin: 5px 0;
+  line-height: 20px;
+}
+.evBody .capacity progress {
+  appearance: none;
+  border: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  height: 8px;
+}
+.capacity progress::-webkit-progress-bar {
+  background: #dce8f1;
+}
+.capacity progress::-webkit-progress-value {
+  background: #0c7bbf;
+  border-radius: 6px;
+}
+.evBody .host {
+  font: 600 13px/16px CampusInter;
+}
+.host small {
+  margin-top: 4px;
+  font: 400 11.5px/14px CampusInter;
+}
+.cta button.primary {
+  max-width: 216px;
+  width: 62%;
+}
+.noticeTop .chips button {
+  font-weight: 500;
+  min-width: 50px;
+}
+.noticeTop .chips .on {
+  font-weight: 600;
+}
+.noticeTop .chips button:nth-child(2) {
+  min-width: 62px;
+}
+.noticeTop .chips button:nth-child(3) {
+  min-width: 84px;
+}
+button.notice {
+  padding: 11px;
+  gap: 12px;
+  position: relative;
+  align-items: flex-start;
+}
+.notice i {
+  margin-top: 4px;
+}
+.notice span {
+  display: block;
+  padding: 0;
+}
+.notice span small:first-child {
+  font: 400 11.5px/17px CampusInter;
+  max-width: 230px;
+  padding-right: 4px;
+}
+.notice span small:last-child {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  color: #8296aa;
+}
+.notice:not(.fresh) {
+  background: #ffffff80;
+}
+.notice:not(.fresh) i,
+.notice.ticket i,
+.notice.bell i {
+  background: #e9f1f7;
+  color: #5b7085;
+}
+.notice.sparkles.fresh i {
+  background: #ddf5ec;
+  color: #066b4a;
+}
+.notice.flag.fresh i {
+  background: #fff4dc;
+  color: #986200;
+}
+.profileBadge {
+  height: 24px;
+  min-width: 66px;
+  padding: 0 10px;
+  text-align: center;
+}
+.stats button {
+  gap: 10px;
+  justify-content: flex-start;
+  padding: 3px 0 3px 9px;
+}
+.stats button:first-child {
+  padding-left: 0;
+}
+.stats small {
+  font: 400 12px/15px CampusInter;
+}
+body[data-page="10"] main .eventRow .category {
+  color: #0b6faf;
+}
+body[data-page="10"] .setting input,
+.sheet .setting input {
+  width: 46px;
+  height: 28px;
+  min-width: 46px;
+  min-height: 28px;
+}
+body[data-page="10"] .setting {
+  font: 500 14px CampusInter;
+  color: #0e2238;
+}
+.sheet .filterForm > .row {
+  margin-top: 60px;
+}
+.sheet .filterForm > .setting {
+  margin-top: 20px;
+}
+.sheet .filterForm fieldset:nth-child(2) label:first-of-type span {
+  min-width: 119px;
+}
+.sheet .filterForm fieldset:nth-child(2) label:nth-of-type(2) span {
+  min-width: 133px;
+}
+.sheet .filterForm fieldset:nth-child(2) label:nth-of-type(n + 3) span {
+  min-width: 85px;
+}
+.sheet .filterForm fieldset:nth-child(2) label:nth-of-type(4) span {
+  min-width: 118px;
+}
+.sheet .filterForm fieldset:nth-child(3) label:nth-of-type(2) span {
+  min-width: 81px;
+}
+.sheet .filterForm fieldset:nth-child(3) label:nth-of-type(3) span {
+  min-width: 94px;
+}
+.sheet .filterForm fieldset:nth-child(3) label:nth-of-type(4) span {
+  min-width: 113px;
+}
+.closeSearch,
+.clearQuery,
+.catalog:has(.noMatch) .face {
+  display: none;
+}
+.catalog:has(.noMatch) .closeSearch,
+.catalog:has(.noMatch) .find .clearQuery {
+  display: grid;
+  position: absolute;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  border-radius: 50%;
+  padding: 0;
+  color: #5b7085;
+}
+.catalog:has(.noMatch) .closeSearch {
+  top: 10px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background: #f4f9fc;
+}
+.closeSearch i {
+  width: 18px;
+  height: 18px;
+}
+.catalog:has(.noMatch) .find .clearQuery {
+  right: 16px;
+  top: 12px;
+  width: 22px;
+  height: 22px;
+  background: #e9f1f7;
+}
+.clearQuery i {
+  width: 14px;
+  height: 14px;
+}
+.catalog:has(.noMatch) input[type="search"] {
+  padding-right: 44px;
+  font-size: 14px;
+  color: #0e2238;
+}
+.catalog:has(.noMatch) input::-webkit-search-cancel-button {
+  display: none;
+}
+#matches .searchArt {
+  background:
+    radial-gradient(circle 68px at 50% 142px, #f1f8fd 99%, transparent),
+    radial-gradient(circle 92px at 50% 142px, #f4f9fc 99%, transparent);
+}
+#matches .searchArt span {
+  left: calc(50% - 30px);
+  border: 1px solid #dce8f1;
+}
+#matches .searchArt span:before {
+  inset: 13px 9px auto;
+  height: 47px;
+  background:
+    linear-gradient(#8cd9f9, #8cd9f9) 0 0/42px 5px,
+    linear-gradient(#e9f1f7, #e9f1f7) 0 14px/42px 5px,
+    linear-gradient(#e9f1f7, #e9f1f7) 0 28px/42px 5px,
+    linear-gradient(#e9f1f7, #e9f1f7) 0 42px/24px 5px;
+  background-repeat: no-repeat;
+}
+#matches .searchArt i:first-child {
+  left: calc(50% + 4px);
+  width: 64px;
+  height: 64px;
+  padding: 18px;
+  border: 2px solid #0c7bbf;
+}
+.searchArt:after {
+  content: "";
+  position: absolute;
+  left: calc(50% + 53px);
+  top: 190px;
+  background: #0c7bbf;
+  width: 9px;
+  height: 28px;
+  transform: rotate(-43deg);
+  border-radius: 5px;
+}
+#matches .searchArt i:nth-of-type(2),
+#matches .searchArt i:last-child {
+  left: calc(50% - 106px);
+  top: 72px;
+  width: 20px;
+  height: 20px;
+  background: none;
+  color: #22a8e8;
+}
+#matches .searchArt i:last-child {
+  left: calc(50% + 84px);
+  top: 100px;
+  width: 16px;
+  height: 16px;
+}
+.okCard h2 {
+  font: 700 17px/24px CampusInter;
+  margin: 0;
+}
+.okCard .infoLine strong {
+  font: 600 13px/21px CampusInter;
+}
+.okCard .infoLine small {
+  font: 500 10.5px/13px CampusInter;
+}
+.okCard .infoLine i {
+  height: 34px;
+  width: 34px;
+  padding: 7px;
+}
+.okCard .infoLine {
+  min-height: 38px;
+}
+.okCard .infoLine:nth-of-type(3) strong {
+  font-size: 12px;
+}
+.okCard .okNote {
+  margin-inline: -4px;
+}
+.okHead i {
+  border: 6px solid #ffffff75;
+  background-clip: padding-box;
+}
+@media (max-width: 375px) {
+  .mPair {
+    grid-template-columns: 19% minmax(0, 1fr) auto;
+  }
+  .sheet .filterForm fieldset label span {
+    min-width: 0 !important;
+    padding-inline: 9px;
+  }
+  .stats small {
+    font-size: 10.5px;
+  }
+}
+
+.mPair {
+  grid-template-columns: 86px minmax(0, 1fr) 58px;
+  padding-right: 14px;
+}
+.mPair span {
+  white-space: nowrap;
+  min-width: 48px;
+  width: max-content;
+  max-width: 100%;
+  padding: 0 4px;
+  font: 600 9.5px/20px CampusInter;
+}
+.mPair span.longStatus {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.evBody .capacity {
+  margin-top: 26px;
+}
+.evBody .host {
+  margin-top: 13px;
+}
+.missing .digits article {
+  background: #ffffff1f;
+  backdrop-filter: blur(10px);
+  padding: 10px 18px 14px;
+}
+.missing .digits article small:last-child {
+  line-height: 13px;
+  color: #d5eafa;
+}
+.missing .digits {
+  line-height: 148px;
+}
+.missing .digits {
+  height: 132px;
+}
+@media (max-width: 375px) {
+  .mPair {
+    grid-template-columns: 19% minmax(0, 1fr) 58px;
+    padding-right: 10px;
+  }
+}
+
+.mPair.practice span {
+  width: 58px;
+}
+.mPair.lecture span {
+  width: 48px;
+}
+.mPair.seminar span {
+  width: 56px;
+}
+.okCard .infoLine:nth-of-type(3) strong {
+  font-size: 13px;
+  letter-spacing: -0.018em;
+}
+
+/* M6. Keep the 390 x 844 grid and distribute extra space on tall displays. */
+.catalog{
+ --extra-space:clamp(0px,calc((100dvh - 772px) / 10),14px);
+ --tile-size:clamp(60px,15.385vw,66px);
+}
+.catalogTop .face{background:linear-gradient(142deg,#22a8e8,#0b5a9e);color:white}
+.catalog .chips button:nth-child(1){min-width:50px}
+.catalog .chips button:nth-child(2){min-width:39px}
+.catalog .chips button:nth-child(3){min-width:76px}
+.catalog .chips button:nth-child(4){min-width:97px}
+.catalog .chips button{padding:0 10px;letter-spacing:0}
+.catalog .find .tool i{width:20px;height:20px}
+.catalog .find input{font-weight:400;letter-spacing:0}
+.catalog button.feature{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:linear-gradient(167deg,#22a8e8,#0b5a9e);
+ text-align:left;min-height:132px;
+ padding:14px 16px 8px;border:0;border-radius:22px;
+ display:flex;align-items:flex-start;flex-direction:column;
+ margin:0 0 calc(14px + var(--extra-space) * .5)
+}
+.catalog button.feature:before{
+ content:"";position:absolute;right:-60px;top:-70px;
+ width:200px;height:200px;background:rgb(255 255 255 / 10%);border-radius:50%;z-index:-1
+}
+.catalog button.feature .category{min-width:144px;text-align:center;padding-inline:8px;letter-spacing:0}
+.catalog button.feature strong{font:700 18px/28px CampusInter;letter-spacing:-.02em;margin:10px 0 0}
+.catalog button.feature small{font:400 12px/15px CampusInter;color:#cfe7f9;margin:0}
+.catalog button.feature b{font:600 12px/30px CampusInter;width:118px;margin-top:5px}
+.catalog button.eventRow{
+ min-height:calc(86px + var(--extra-space) * 1.7);
+ padding:calc(9px + var(--extra-space) * .65) 11px calc(10px + var(--extra-space) * .65);
+ margin-bottom:calc(10px + var(--extra-space) * .5);
+ grid-template-columns:var(--tile-size) minmax(0,1fr);column-gap:12px;
+ box-shadow:0 3px 8px rgb(14 34 56 / 5%);border-color:#dce8f1
+}
+.catalog .eventRow .tileIcon{width:var(--tile-size);height:var(--tile-size)}
+.catalog .eventRow strong{max-width:230px;letter-spacing:-.015em;font:600 13.5px/18px CampusInter}
+.catalog .eventRow small{font:400 11px/13px CampusInter}
+.catalog .eventRow .category{font:600 9.5px/11px CampusInter;color:#8296aa}
+@media(min-height:810px){
+ .catalog:not(:has(.noMatch)) .chips{margin-block:calc(14px + var(--extra-space) * .5)}
+}
+@media(max-width:365px){
+ .catalog{--tile-size:48px}
+ .catalog .chips button:nth-child(n){min-width:0;padding-inline:8px}
+ .catalog .find input{font-size:12px;padding-inline:34px 6px}
+ .catalog button.eventRow{column-gap:9px}
+}
+
