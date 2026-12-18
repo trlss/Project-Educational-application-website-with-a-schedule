@@ -1,35 +1,18 @@
-# Campus Mobile API
+# Серверный API «Кампус»
 
-Локальный сервер ASP.NET Core для разработки мобильного клиента. Контракт — openapi.yaml. Данные демонстрационные. Изменения профиля, бронирования и уведомлений сохраняются в JSON. Сессии хранятся в памяти процесса.
+Адрес стенда — https://projdnev-api.duckdns.org/api/v1/. Проверка — GET /health.
+В Production задайте ConnectionStrings__Campus через защищённый файл окружения systemd. Без строки подключения сборка поддерживает прежний отдельный деморежим. Проверяйте, что /health содержит database=postgresql. Файл openapi.yaml должен находиться рядом с исполняемым файлом. Обратный прокси принимает запросы до 24 МБ. Для вложений действует ограничение 20 МБ.
 
-## Запуск с .NET 10 SDK
+Для отдельного тестового экземпляра PostgreSQL 17 создайте базу campus и роли campus_owner и campus_web. В пустой базе под владельцем выполните 01_schema.sql, 02_operations.sql, 03_verify.sql, initial.sql, 04_api.sql, 05_fixture_enrichment.sql и 06_workflow.sql. Установите собственный пароль роли campus_web отдельно. В строке подключения укажите Search Path=campus,pg_catalog и Timezone=Europe/Moscow. Начальный набор в архиве исходников очищен от хешей. Вызовите python database/account.py s1@example.test и выполните полученный SQL в своей тестовой базе под владельцем. На рабочем сервере учётные записи уже подготовлены.
 
-Из папки API выполните:
+Сервер принимает токены Bearer на восемь часов. Идентификаторы студентов, права и фильтрация определяются сервером. В журнале используются таблицы PostgreSQL, а состояние редактора расписания и справочников хранится в api_workspace.planning. Согласование и публикация проходят через api_advance. Версия ETag общая для журнала. После HTTP 412 обновите данные и повторите изменение.
 
-```powershell
-dotnet run --no-launch-profile -- --urls http://0.0.0.0:5080 --environment Development
-```
+Публикация из родительского каталога на .NET 10 SDK
 
-Для запуска опубликованной автономной Windows-сборки из папки с EXE выполните:
+    dotnet publish api -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 
-```powershell
-.\Campus.Api.exe --urls http://0.0.0.0:5080 --environment Development
-```
+## Разработка
 
-| Где запущен клиент | Базовый URL |
-|---|---|
-| На том же компьютере | `http://127.0.0.1:5080/api/v1/` |
-| Стандартный Android Emulator на том же компьютере | `http://10.0.2.2:5080/api/v1/` |
-| Телефон в той же локальной сети | `http://<LAN-IP компьютера>:5080/api/v1/` |
+[Как поднять PostgreSQL и WPF](../database/README.md) · [OpenAPI](openapi.yaml) · [Коллекция Postman](../mobile/Campus.postman_collection.json)
 
-Адрес сервера можно узнать через `ipconfig`. На физическом устройстве проверьте доступность порта с телефона. Для HTTP в отладочной мобильной сборке может понадобиться разрешение cleartext для адреса стенда.
-
-Проверка состояния — `GET /health` от корня хоста. OpenAPI выдаётся по `GET /api/v1/openapi.yaml`.
-
-## Демо-вход
-
-`POST /api/v1/auth/login` принимает JSON `{"email":"student@example.test","password":"campus-demo"}`. Передавайте полученный токен в заголовке `Authorization: Bearer <accessToken>`.
-
-Другие демороли доступны через `teacher@example.test`, `parent@example.test`, `curator@example.test`, `dispatcher@example.test` и `director@example.test`. У второго студента адрес `other@example.test`. Все демороли используют тот же пароль.
-
-После входа проверьте `GET /me` и `GET /schedule?from=YYYY-MM-DD&to=YYYY-MM-DD` с датами текущей недели. Затем проверьте каталог `GET /events`, запись `POST /events/{eventId}/bookings` с телом `{"remindBeforeStart":true}`, `GET /me/bookings` и отмену `DELETE /me/bookings/{bookingId}`. Маршруты в этом абзаце указаны относительно `/api/v1`.
+Параметры --local и --postgres-local относятся к WPF. API выбирает режим по ConnectionStrings__Campus. Проверяйте /health перед демонстрацией. Для совместной работы клиентов используется PostgreSQL.

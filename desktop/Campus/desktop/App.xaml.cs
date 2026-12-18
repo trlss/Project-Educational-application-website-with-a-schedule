@@ -6,9 +6,9 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        if (!e.Args.Contains("--check"))
+        if (!e.Args.Contains("--check") && !e.Args.Contains("--server-check"))
         {
-            singleSession = new Mutex(true, @"Local\JornalSW.CampusDemo.Desktop", out var firstInstance);
+            singleSession = new Mutex(true, @"Local\JornalSW.CampusConnected.Desktop", out var firstInstance);
             if (!firstInstance)
             {
                 MessageBox.Show("Кампус уже открыт. Переключитесь на запущенное окно.", "Кампус");

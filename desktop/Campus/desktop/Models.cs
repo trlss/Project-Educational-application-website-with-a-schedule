@@ -23,6 +23,8 @@ public record Activity(string Title, string Kind, string Department, DateTime St
 {
     public string Id => $"{Start:yyyyMMddHHmm}-{Title}";
     public DateTime End => Start.AddMinutes(Minutes);
+    public string[] Outcomes { get; init; } = [];
+    public string[] Audience { get; init; } = [];
 }
 public record Ticket(string User, string EventId, string Number, bool Remind);
 public record Notice(string Recipient, string Category, string Title, string Body, DateTime At, bool Read = false);
@@ -31,12 +33,21 @@ public record Settings(int MaxDaily = 4, int Gap = 4, int Overload = 5, int Late
     int Repeat = 2, int Pairing = 3, int Span = 2, int Tolerance = 0);
 public record Delivery(string To, string Channel, string Text);
 public record Grade(string LessonId, string Student, string Value, string Comment, string? Presence = null);
-public record Assignment(string Group, string Author, string Title, DateTime DueAt, string Details, string Subject = "", int MaxPoints = 5, string Id = "", string AttachmentName = "", string AttachmentKey = "");
+public record Assignment(string Group, string Author, string Title, DateTime DueAt, string Details, string Subject = "", int MaxPoints = 5, string Id = "", string AttachmentName = "", string AttachmentKey = "", bool NotifyGroup = false);
 public record HomeworkSubmission(string TaskId, string StudentEmail, string Answer, DateTime At, int? Points = null, string Feedback = "");
 public record Pupil(string Group, string Name, string Subgroup);
 
+public record TeachingPermit(string Teacher, string Subject, DateOnly Start, DateOnly? End);
+public record Unavailable(string Teacher, DateOnly Start, DateOnly? End, int? Weekday, int? Slot);
+public record BusyTime(string Teacher, DateTime Start, DateTime End);
 public class College
 {
+    public Dictionary<string,string> SubjectDepartments { get; set; } = [];
+    public DateOnly? TermStart { get; set; }
+    public DateOnly? TermEnd { get; set; }
+    public List<TeachingPermit> Permits { get; set; } = [];
+    public List<Unavailable> Restrictions { get; set; } = [];
+    public List<BusyTime> Busy { get; set; } = [];
     public List<Person> Accounts { get; set; } = [];
     public List<Lecturer> Teachers { get; set; } = [];
     public List<StudyGroup> Groups { get; set; } = [];
@@ -64,7 +75,7 @@ public class College
     public int Sequence { get; set; } = 417;
     public Dictionary<string, string> Children { get; set; } = [];
     public string Remembered { get; set; } = "";
-    public string NewId() => Guid.NewGuid().ToString("N");
+    public string NewId() => Guid.NewGuid().ToString();
     public Bell? Time(Lesson lesson) => Bells.FirstOrDefault(b => b.Slot == lesson.Slot &&
         b.Days.Contains(((int)lesson.Day.DayOfWeek).ToString()));
     public Course? CourseFor(Lesson l) => Plan.FirstOrDefault(p =>
@@ -82,6 +93,3 @@ public class College
             if (settings[4 + i]) Outbox.Add(new(user.Email, channels[i], title + " · " + body));
     }
 }
-
-
-

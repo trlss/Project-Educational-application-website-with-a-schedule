@@ -1,14 +1,26 @@
+using Microsoft.AspNetCore.RateLimiting;
 using Campus.Api;
 using System.Security.Cryptography;
 using System.Net.Mail;
 
 var builder=WebApplication.CreateBuilder(args);
+builder.Services.AddResponseCompression(o=>o.EnableForHttps=true);
+builder.Services.AddRateLimiter(o=>{
+    o.RejectionStatusCode=429;
+    o.AddFixedWindowLimiter("login",l=>{l.PermitLimit=50;l.Window=TimeSpan.FromMinutes(1);});
+});
 var app=builder.Build();
+if(builder.Configuration.GetConnectionString("Campus") is string pg)
+{
+    ServerRoutes.Map(app,pg);
+    app.Run();
+    return;
+}
 var password=builder.Configuration["Campus:DemoPassword"] ?? (app.Environment.IsDevelopment()?"campus-demo":throw new InvalidOperationException("Set Campus__DemoPassword."));
 var state=new DemoState(builder.Configuration["Campus:DataFile"] ?? "data/demo.json");
 var api=app.MapGroup("/api/v1");
 app.MapGet("/health",()=>new {status="ok"});
-api.MapGet("/openapi.yaml",()=>Results.File(Path.Combine(AppContext.BaseDirectory,"openapi.yaml"),"application/yaml"));
+api.MapGet("/openapi.yaml",()=>Results.File(Path.Combine(AppContext.BaseDirectory,"local.openapi.yaml"),"application/yaml"));
 
 api.AddEndpointFilter((context,next)=>{
     lock(state)
@@ -149,6 +161,7 @@ api.MapPost("/me/notifications/read-all",(HttpContext c)=>{
     if(updatedCount>0)state.Save();
     return new {updatedCount};
 });
+if (app.Environment.IsDevelopment()) DesktopApi.Map(app, password);
 app.Run();
 
 sealed class ApiError(int status,string code,string message):Exception(message)

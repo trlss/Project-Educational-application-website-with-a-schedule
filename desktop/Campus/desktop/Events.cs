@@ -9,14 +9,14 @@ public partial class MainWindow
     void OpenEvent(Activity item) { current = item; Go("Карточка"); }
     IEnumerable<Activity> Filtered() => db.Events.Where(a =>
         (department == "Все" || a.Department == department) && (kinds.Count == 0 || kinds.Contains(a.Kind)) &&
-        (!freeOnly || db.Free(a) > 0) && (period == "Все даты" || period == "Сегодня" && DateOnly.FromDateTime(a.Start) == today ||
+        (!freeOnly || db.Free(a) > 0 && a.Start > DateTime.Now) && (period == "Все даты" || period == "Сегодня" && DateOnly.FromDateTime(a.Start) == today ||
             period == "На неделе" && Schedule.Week(DateOnly.FromDateTime(a.Start), today)) &&
         $"{a.Title} {a.Host} {a.Description}".Contains(query, StringComparison.OrdinalIgnoreCase));
     FrameworkElement Catalog()
     {
         var items = Filtered().ToList();
         void ClearAll() { ResetFilters(); Render(); }
-        var top = Header(V(Heading("События и мастер-классы"), T($"Всего событий — {db.Events.Count}  ·  Со свободными местами — {db.Events.Count(a => db.Free(a) > 0)}", 13, Muted)),
+        var top = Header(V(Heading("События и мастер-классы"), T($"Всего событий — {db.Events.Count}  ·  Со свободными местами — {db.Events.Count(a => db.Free(a) > 0 && a.Start > DateTime.Now)}", 13, Muted)),
             H(Teacher || Planner ? Soft("Создать", NewActivity, AddIcon).MarginOf(0, 0, 9) : Gap(0),
             SearchBox("Найти событие", query, s => { query = s; showAll = false; Render(); }, 328)));
         var filters = V(Between(T("Фильтры", 17, Ink, 800), Link("Сбросить", ClearAll)), Gap(34));
@@ -106,31 +106,38 @@ public partial class MainWindow
     FrameworkElement Detail(Activity a)
     {
         var ticket = Mine.FirstOrDefault(t => t.EventId == a.Id);
-        var reminder = new CheckBox { Content = "Напомнить за час до начала", IsChecked = true };
+        var reminder = new CheckBox { Content = "Напомнить до начала", IsChecked = true };
         var remaining = db.Free(a);
         var host = me.Name == a.Host || Planner;
         var booked = db.Tickets.Where(t => t.EventId == a.Id).Select(t => db.Accounts.Find(p => p.Email == t.User)?.Name);
         var lead = Banner(V(H(Badge(a.Kind, "#35FFFFFF", White, 13), Badge(a.Department, White, Blue, 13).MarginOf(12)),
             Gap(20), T(a.Title.Replace(": ", ":\n"), 38, White, 700), Gap(36),
-            T($"{a.Start:d MMMM yyyy} · {a.Start:HH:mm} — {a.End:HH:mm} · ауд. {a.Room}, корпус Б", 16, White, 600)), 35, 28, 1);
+            T($"{a.Start:d MMMM yyyy} · {a.Start:HH:mm} — {a.End:HH:mm} · ауд. {a.Room}", 16, White, 600)), 35, 28, 1);
         lead.MinHeight = 268;
         var description = T(a.Description, 15, "#33475B"); description.LineHeight = 24;
-        var info = V(T("О событии", 20, Ink, 700), Gap(10), description, Gap(26), T("Чему научитесь", 16, Ink, 800), Gap(15));
-        string[] outcomes = a.Title.Contains("Figma") ? ["Собирать палитру и проверять контрастность по WCAG", "Настраивать стили и типографическую шкалу в Figma", "Делать компоненты с вариантами и авто-лейаутом", "Передавать макет разработчикам без лишних вопросов"] :
-            ["Применять приёмы из практики ведущего", "Разбирать собственные примеры и получать обратную связь"];
+        var info = V(T("О событии", 20, Ink, 700), Gap(10), description, Gap(26));
+        var outcomes = gateway.Remote ? a.Outcomes : a.Title.Contains("Figma")
+            ? ["Собирать палитру и проверять контрастность по WCAG", "Настраивать стили и типографическую шкалу в Figma", "Делать компоненты с вариантами и авто-лейаутом", "Передавать макет разработчикам без лишних вопросов"]
+            : new[] {"Применять приёмы из практики ведущего", "Разбирать собственные примеры и получать обратную связь"};
+        if (outcomes.Length > 0) info.Children.Add(V(T("Чему научитесь", 16, Ink, 800), Gap(15)));
         foreach (var s in outcomes) info.Children.Add(Col((31, Tile(Check, "#DDF9ED", Green, 21)), (-1, T(s, 14))).MarginOf(0, 0, 0, 13));
-        info.Children.Add(V(Gap(14), T("Для кого", 16, Ink, 800), Gap(), H(Badge(a.Department), Badge("2–4 курс").MarginOf(9), Badge("Новичкам можно").MarginOf(9)), Gap(17), T("Сертификат участника для портфолио", 12, Muted)));
-        if (host) info.Children.Add(V(Gap(20), T("Записи в приложении", 16, Ink, 800), T(string.Join(", ", booked.DefaultIfEmpty("Пока пусто")))));
+        var audience = Wrap(Badge(a.Department));
+        foreach (var label in a.Audience) audience.Children.Add(Badge(label).MarginOf(9));
+        info.Children.Add(V(Gap(14), T("Для кого", 16, Ink, 800), Gap(), audience));
+        if (host && gateway.Remote) info.Children.Add(V(Gap(20), T($"Записались · {a.Seats - remaining} из {a.Seats}", 16, Ink, 800)));
+        if (host && !gateway.Remote) info.Children.Add(V(Gap(20), T("Записи в приложении", 16, Ink, 800), T(string.Join(", ", booked.DefaultIfEmpty("Пока пусто")))));
         FrameworkElement LineItem(string icon, string label, string text) => Col((52, Tile(icon, Bg, Blue, 39)), (-1, V(T(label, 12, Muted), T(text, 14, Ink, 600)))).MarginOf(0, 0, 0, 19);
         var action = ticket != null ? Btn("Открыть запись", () => Go("Готово")) : Btn(Guest ? "Войти для записи" : remaining == 0 ? "Все места заняты" : "Записаться",
             () => { if (Guest) Go("Вход"); else Book(a, reminder.IsChecked == true); }, height: 54, size: 16);
-        action.IsEnabled = ticket != null || remaining > 0;
+        if (ticket == null && !Guest && me.Role != "Студент" && gateway.Remote) action = Soft("Только для студентов", () => { });
+        else if (ticket == null && a.Start <= DateTime.Now) action = Soft("Запись закрыта", () => { });
+        action.IsEnabled = ticket != null || remaining > 0 && a.Start > DateTime.Now && (!gateway.Remote || Guest || me.Role == "Студент");
         var panel = V(T("Запись на событие", 18, Ink, 800), Gap(21),
             LineItem(CalendarIcon, "Когда", $"{a.Start:d MMMM, dddd} · {a.Start:HH:mm} — {a.End:HH:mm}"),
-            LineItem(Pin, "Где", $"Аудитория {a.Room}, корпус Б · 2 этаж"), LineItem(UserIcon, "Ведущий", a.Host),
+            LineItem(Pin, "Где", $"Аудитория {a.Room}"), LineItem(UserIcon, "Ведущий", a.Host),
             LineItem(Apps, "Места", $"Осталось {remaining} из {a.Seats}"), Bar(1 - (double)remaining / a.Seats), Gap(7),
             T($"{100 * (a.Seats - remaining) / a.Seats}% мест уже занято", 12, Muted), Rule(), ticket == null ? reminder : Badge(ticket.Number), Gap(15), action, Gap(7),
-            T("Бесплатно · отмена в один клик", 12, Muted).Center());
+            T("Отменить можно в «Моих записях»", 12, Muted).Center());
         return V(Header(Soft("К событиям", () => Go("События"), Back).Left()), lead, Gap(36),
             Col((-672, info.MarginOf(0, 0, 48)), (-452, Card(panel, 27, 24, true).Top())));
     }
@@ -152,11 +159,11 @@ public partial class MainWindow
         if (t == null) return Missing();
         var hero = Banner(V(Box(Icon(Check, 35, Green), White, 48, 20).Center(), Gap(11), T("Вы записаны!", 30, White, 700).Center()), 36, 31, 1, topOnly: true);
         var fields = Row(Box(V(T("Когда", 12, Muted), T($"{a.Start:d MMMM}\n{a.Start:HH:mm} — {a.End:HH:mm}", 14, Ink, 800)), Bg, 16, 16),
-            Box(V(T("Где", 12, Muted), T($"Аудитория {a.Room}\nкорпус Б, 2 этаж", 14, Ink, 800)), Bg, 16, 16),
+            Box(V(T("Где", 12, Muted), T($"Аудитория {a.Room}", 14, Ink, 800)), Bg, 16, 16),
             Box(V(T("Номер записи", 12, Muted), T(t.Number, 14, Ink, 800)), Bg, 16, 16));
         fields.MinHeight = 108;
         var body = V(T(a.Title, 22, Ink, 700).Center(), Gap(30), fields, Gap(25), T("Что дальше?", 15, Ink, 800), Gap(13),
-            T("•   " + (t.Remind ? "Напоминание за час до начала включено." : "Напоминание отключено.") + "\n\n•   Если планы изменятся, отмените запись в личном кабинете.\n\n•   Возьмите студенческий билет и приходите за 10 минут до начала."),
+            T("•   " + (t.Remind ? "Напоминание включено." : "Напоминание отключено.") + "\n\n•   Если планы изменятся, отмените запись в личном кабинете.\n\n•   Возьмите студенческий билет и приходите за 10 минут до начала."),
             Gap(31), H(Btn("В расписание", () => { selected = DateOnly.FromDateTime(a.Start); Go("Расписание"); }, height: 54).WidthOf(260),
                 Btn("Мои записи", () => { profileTab = 1; Go("Профиль"); }, Pale, Blue, 54).WidthOf(260).MarginOf(16)).Center());
         return V(Header(H(Link("Выбор события", () => Go("События")), Link("Подтверждение", () => OpenEvent(a)).MarginOf(34), Badge("Готово", Blue, White).MarginOf(34))),

@@ -65,7 +65,9 @@ public partial class MainWindow
             Confirm("Заменить незакреплённые занятия?", $"В выбранный период скопируется пар: {rows.Count}.", () =>
             {
                 db.Draft.RemoveAll(l => !l.Locked && !db.Completed.Contains(l.Id) && l.Day >= b && l.Day < b.AddDays(7 * n) && Schedule.Applies(scope.Text, l.Group));
-                db.Draft.AddRange(rows.Select(l => l with { Id = db.NewId(), Day = l.Day.AddDays(b.DayNumber - a.DayNumber), Locked = false }));
+                var preserved = db.Draft.Where(l => l.Locked || db.Completed.Contains(l.Id)).ToList();
+                var copies = rows.Select(l => l with { Id = db.NewId(), Day = l.Day.AddDays(b.DayNumber - a.DayNumber), Locked = false });
+                db.Draft.AddRange(copies.Where(l => !preserved.Any(x => x.Group == l.Group && Schedule.Matches(l.Subgroup, x.Subgroup) && engine.Overlaps(l, x))));
                 Save("Копирование расписания · " + b); Render();
             });
         })));
@@ -86,4 +88,3 @@ public partial class MainWindow
         Modal("Ограничения и штрафы", panel, 730);
     }
 }
-

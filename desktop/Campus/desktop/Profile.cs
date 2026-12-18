@@ -12,15 +12,14 @@ public partial class MainWindow
             H(T(me.Role + (me.Group == "" ? "" : $"  ·  {db.Groups.Find(g => g.Name == me.Group)?.Department}  ·  группа {me.Group} · {db.Groups.Find(g => g.Name == me.Group)?.Year} курс"), 14, Muted), Badge("Активен", "#D9F9EB", Green).MarginOf(19))).MarginOf(0, 69)),
             (235, Soft("Изменить фото", Photo, Edit).MarginOf(0, 66, 33)))), 0, 25, true);
         var tabs = H();
-        foreach (var (label, index) in new[] { "Профиль", "Мои записи", "Уведомления", "Настройки", "Журнал" }.Select((x, i) => (x, i)))
+        foreach (var (label, index) in new[] { "Профиль", "Мои записи", "Уведомления", "Настройки" }.Select((x, i) => (x, i)))
         {
             bool active = profileTab == index;
             var caption = T(label, 14, active ? Ink : Muted, 600);
             var underline = Box(Gap(3), active ? Blue : Clear, 2);
             var tab = Tap(V(caption, Gap(12), underline), () =>
             {
-                if (index == 4) Go("Журнал");
-                else { profileTab = index; Render(); }
+                profileTab = index; Render();
             }, radius: 0);
             tab.Uid = "ProfileTab";
             tab.Template = (ControlTemplate)FindResource("TabButton");
@@ -52,7 +51,7 @@ public partial class MainWindow
             db.Accounts.Add(person); Enter(person); Save("Создан демопрофиль");
         }
         Modal("Регистрация в локальном режиме", V(Field("Участник из справочника колледжа", picker),
-            Field("Учебная почта", email), T("Используйте код campus-demo для повторного входа.", 13, Muted), Gap(16),
+            Field("Учебная почта", email), T("Для повторного входа используйте свой пароль.", 13, Muted), Gap(16),
             Btn("Создать профиль", Create)));
     }
 
@@ -121,7 +120,7 @@ public partial class MainWindow
         var result = V(T("Уведомления", 18, Ink, 600), T("Выберите, о чём напоминать", 13, Muted), Gap(10));
         var opts = db.Options(me.Email);
         var names = new[] { "Расписание на следующий день", "Дедлайны и сдача работ", "Записи на мастер-классы", "Новости отделения", "Email-рассылка", "Мессенджер", "Push-уведомления" };
-        var descriptions = new[] { "Изменения и замены", "За день и за 3 часа", "За час до начала", "Не чаще раза в неделю", "Дайджест по понедельникам", "Канал колледжа", "Уведомления на устройстве" };
+        var descriptions = new[] { "Изменения и замены", "За день и за 3 часа", "Напоминания о встречах", "Не чаще раза в неделю", "Дайджест по понедельникам", "Канал колледжа", "Уведомления на устройстве" };
         for (int i = 0; i < (profileTab == 0 ? 5 : names.Length); i++)
         {
             int n = i;
@@ -158,7 +157,7 @@ public partial class MainWindow
             db.Notices = db.Notices.Select(n => n.Recipient == me.Email && (item == null || item == n) ? n with { Read = true } : n).ToList();
             Save(); Render();
         }
-        var tabs = H(new[] { "Все", "Расписание", "События", "Дедлайны" }.Select(s => Pill(s, category == s, () => { category = s; Render(); })).ToArray());
+        var tabs = H(new[] { "Все", "Расписание", "События", "Дедлайны", "Сообщения" }.Select(s => Pill(s, category == s, () => { category = s; Render(); })).ToArray());
         var list = V();
         foreach (var n in Inbox.Where(n => category == "Все" || category == n.Category))
         {
@@ -173,14 +172,21 @@ public partial class MainWindow
         return V(Header(H(Heading("Уведомления"), Link("Отметить все прочитанными", () => Read(null)).MarginOf(25))),
             tabs, Gap(15), Col((-1, list.MarginOf(0, 0, 24)), (220, V(Banner(V(T("СЕГОДНЯ", 11, White), T($"{Unread} новых\nуведомлений", 26, White, 700), Gap(61),
             Btn("Настроить уведомления", () => { profileTab = 2; Go("Профиль"); }, White, Blue, 44, "", 12)), 15, 24, 0).HeightOf(232),
-            Gap(24), Card(V(T("Нужна помощь?", 17, Ink, 700), Gap(), T("Куратор ответит на ваши вопросы в рабочие дни с 9:00 до 18:00.", 13, Muted),
-                Gap(19), Soft("Написать куратору", MessageCurator)), 20, 24).HeightOf(208)))));
+            Gap(24), Card(V(T("Нужна помощь?", 17, Ink, 700), Gap(), T(Learner ? "Сообщение получит куратор вашей группы." : "Проверьте настройки своего профиля.", 13, Muted),
+                Gap(19), Learner ? Soft("Написать куратору", MessageCurator) : Soft("Открыть профиль", () => Go("Профиль"))), 20, 24).HeightOf(208)))));
     }
     void MessageCurator()
     {
         var body = Entry();
+        body.AcceptsReturn = true; body.TextWrapping = TextWrapping.Wrap; body.MinHeight = 95; body.MaxLength = 2000;
         Modal("Сообщение куратору", V(Field("Текст сообщения", body), Btn("Отправить", () =>
         {
+            if (string.IsNullOrWhiteSpace(body.Text)) { Say("Введите сообщение"); return; }
+            if (gateway.Remote)
+            {
+                gateway.ContactCurator(body.Text.Trim());
+                Dismiss(); Say("Сообщение отправлено куратору"); return;
+            }
             var curator = db.Accounts.Find(p => p.Role == "Куратор" && p.Group == me.Group);
             if (curator == null || body.Text.Trim() == "") { Say("Проверьте сообщение и наличие куратора группы."); return; }
             db.Notify(curator, "Сообщения", me.Name, body.Text); Save(); Dismiss(); Say("Сообщение в локальном кабинете куратора");

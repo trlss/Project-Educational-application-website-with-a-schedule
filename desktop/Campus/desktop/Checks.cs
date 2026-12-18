@@ -40,6 +40,14 @@ public partial class MainWindow
             Width = 1456; Height = 939;
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             Assert(engine.Issues(db.Live).Count == 0, "Исходное расписание без конфликтов: " + string.Join(", ", engine.Issues(db.Live).Take(3)));
+            using (var other = new ApiGateway(true))
+            {
+                var old = other.Load();
+                gateway.Save(db);
+                try { other.Save(old); throw new Exception("Принята устаревшая версия журнала"); }
+                catch (GatewayException e) when (e.Message.Contains("уже изменён"))
+                { Log("OK   API отклонил перезапись устаревшим клиентом"); }
+            }
             await Capture("login");
             var loginButton = Walk(Page).OfType<Button>().Single(b => b.IsDefault);
             loginButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -93,18 +101,59 @@ public partial class MainWindow
                 tab.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 UpdateLayout();
                 var buttons = Walk(Page).OfType<Button>().Where(b => b.Uid == "ProfileTab").ToArray();
+                Assert(buttons.Length == 4 && !buttons.Any(b => Walk(b).OfType<TextBlock>().Any(x => x.Text=="Журнал")), "В профиле четыре вкладки · " + i);
                 tabPositions.Add(buttons[0].TranslatePoint(new Point(), Page).Y);
                 if (i == 1) await Capture("bookings");
             }
             Assert(tabPositions.Max() - tabPositions.Min() < 1.5, "Положение вкладок профиля стабильно на четырёх страницах");
             Go("404"); await Capture("404");
-            Assert(gateway.Login(db, me.Email, "wrong") == null, "Отклонение неверного пароля");
+            Assert(gateway.Login(me.Email, "campus-demo")?.Email == me.Email, "Вход через локальный API");
+            var testFile = Path.Combine(folder, "check.txt");
+            var bytes = File.ReadAllBytes(testFile);
+            Assert(gateway.Download(gateway.Upload(testFile)).SequenceEqual(bytes), "Вложение передаётся через API");
+            Assert(gateway.Login(me.Email, "wrong") == null, "Отклонение неверного пароля");
             Enter(db.Accounts[1]); Go("Профиль"); profileTab = 3; Render(); await Capture("person");
             Assert(Visible(db.Live).All(x => x.Teacher == me.Name), "Преподаватель видит свои пары");
             Enter(db.Accounts[5]); Assert(Visible(db.Live).All(x => x.Group == me.Group), "Родитель видит свою группу");
             Enter(db.Accounts[2]); Go("Расписание"); await Capture("planner");
             var l = db.Draft.First(x => Schedule.Week(x.Day, today));
             EditLesson(l, l.Day, l.Slot); await Capture("edit"); Dismiss();
+            var otherSlot = db.Draft.First(x => x.Group == l.Group && x.Id != l.Id && Schedule.Week(x.Day, l.Day));
+            var request = new PlanRequest("move", LessonId:l.Id, Day:otherSlot.Day, Slot:otherSlot.Slot);
+            var proposed = engine.Preview(request);
+            Assert(proposed.Issues.Count == 0 && proposed.Changes.Count >= 2 && db.Draft.Contains(l) &&
+                !engine.Issues(proposed.Merge(db.Draft)).Any(), "Перестановка в пределах недели без записи до подтверждения");
+            ShowPlan(proposed, request, l.Day, "test"); await Capture("move-preview"); Dismiss();
+            var isolated = System.Text.Json.JsonSerializer.Deserialize<College>(System.Text.Json.JsonSerializer.Serialize(db))!;
+            var solver = new Schedule(isolated);
+            isolated.Draft[isolated.Draft.IndexOf(otherSlot)] = otherSlot with { Locked = true };
+            Assert(solver.Preview(request).Issues.Count > 0, "Нельзя вытеснить закреплённую пару");
+            isolated.Completed.Add(l.Id);
+            Assert(solver.Preview(request).Issues.Count > 0, "Проведённая пара не перемещается");
+            var dayPlan = solver.Build(l.Group, Monday, 1, l.Day.DayNumber - Monday.DayNumber);
+            Assert(dayPlan.Lessons.Contains(l) && dayPlan.Lessons.Except(isolated.Draft).All(x => x.Group == l.Group && x.Day == l.Day),
+                "Пересчёт одного дня сохраняет проведённые и соседние занятия");
+            var time = db.Time(l)!;
+            var at = l.Day.ToDateTime(time.Start);
+            isolated.Busy.Add(new(l.Teacher, at.AddMinutes(-60), at));
+            Assert(!solver.Check(l, isolated.Draft).Any(), "Смежные интервалы разрешены");
+            isolated.Busy.Add(new(l.Teacher, at.AddMinutes(-5), at.AddMinutes(1)));
+            Assert(solver.Check(l, isolated.Draft).Any(x=>x.Contains("отсутствует")), "Пересечение отсутствия на одну минуту");
+            isolated.Busy.Clear();
+            isolated.Events.Add(new("Тест", "", "", at, 5, l.Room, "", 10, 0, ""));
+            Assert(solver.Check(l, isolated.Draft).Any(x=>x.Contains("мероприятием")), "Кабинет зарезервирован под событие");
+            isolated.Events.RemoveAt(isolated.Events.Count-1);
+            isolated.Calendar.Add(new(l.Day,l.Day,l.Group,"Праздник"));
+            Assert(solver.Check(l, isolated.Draft).Contains("Праздник"), "Исключение в календаре");
+            isolated.Calendar.RemoveAt(isolated.Calendar.Count-1);
+            var idx = isolated.Teachers.FindIndex(t => t.Name == l.Teacher);
+            isolated.Teachers[idx] = isolated.Teachers[idx] with { Subjects = "", MaxHours = 1 };
+            var errors = solver.Check(l, isolated.Draft);
+            Assert(errors.Contains("Нет допуска к предмету") && errors.Contains("Превышена недельная нагрузка"), "Квалификация и недельная нагрузка");
+            isolated.Rooms.Clear();
+            var failure = solver.Build("Все",Monday.AddDays(28),1,-1);
+            Assert(failure.Missing.Any() && failure.Lessons.SequenceEqual(isolated.Draft), "Невозможный расчёт возвращает исходный вариант");
+            Assert(engine.Issues(db.Draft.Where(x=>x.Id!=l.Id).ToList()).Any(e=>e.Contains(" из ")), "Недобор часов по предмету");
             var conflict = l with { Id = "new" };
             Assert(engine.Check(conflict, db.Draft).Count >= 3, "Конфликты преподавателя, группы, кабинета");
             var online = conflict with { Format = "Онлайн", Link = "https://example.org" };
@@ -190,6 +239,25 @@ public partial class MainWindow
             Click("Сохранить оценку");
             Assert(gateway.Load().Submissions.Any(x => x.TaskId == task.Id && x.Points == 4 && x.Feedback == "Добавить пример"),
                 "Проверка ДЗ и обратная связь сохраняются");
+            Go("Профиль"); UpdateLayout();
+            Assert(Walk(Page).OfType<Button>().Count(b => b.Uid=="ProfileTab")==4, "Преподаватель · нет вкладки журнала в профиле");
+            Enter(db.Accounts[2]); Go("Расписание"); EditLesson(l,l.Day,l.Slot);
+            foreach (var (w,h) in new[]{(880,600),(960,1100),(1366,768),(1920,1080),(1800,620),(1280,720)})
+            {
+                Width=w; Height=h;
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                UpdateLayout();
+                var topLeft=Dialog.TranslatePoint(new Point(),Viewport);
+                var edge=Dialog.TranslatePoint(new Point(Dialog.ActualWidth,Dialog.ActualHeight),Viewport);
+                Assert(Scale.ScaleX==Scale.ScaleY && topLeft.X>=-1 && topLeft.Y>=-1 && edge.X<=Viewport.ActualWidth+1 &&
+                    edge.Y<=Viewport.ActualHeight+1 && Dialog.IsVisible, $"Редактор в окне {w}×{h}");
+                var button = Walk(Page).OfType<Button>().Single(x=>x.Uid=="Nav-Домашние задания");
+                var label = Walk(button).OfType<TextBlock>().Single(x=>x.Text=="Домашние задания");
+                Assert(label.TranslatePoint(new Point(0,label.ActualHeight),button).Y <= button.ActualHeight+1,
+                    $"Нижняя строка пункта ДЗ в пределах кнопки {w}×{h}");
+                await Capture($"resize-{w}");
+            }
+            Dismiss();
             Width = 1024; Height = 700;
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             Enter(db.Accounts[0]);
