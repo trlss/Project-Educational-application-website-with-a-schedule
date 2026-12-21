@@ -1,0 +1,26 @@
+[
+  {
+    "clients": 1,
+    "requests": 50,
+    "errors": 0,
+    "rps": 9.49,
+    "avg_ms": 3.6,
+    "p95_ms": 3.64
+  },
+  {
+    "clients": 5,
+    "requests": 250,
+    "errors": 0,
+    "rps": 49.25,
+    "avg_ms": 0.96,
+    "p95_ms": 1.48
+  },
+  {
+    "clients": 10,
+    "requests": 500,
+    "errors": 0,
+    "rps": 98.42,
+    "avg_ms": 0.89,
+    "p95_ms": 1.27
+  }
+]
