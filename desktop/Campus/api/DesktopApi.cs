@@ -128,14 +128,25 @@ internal sealed class DesktopApi
 
     async Task<IResult> Upload(HttpRequest request)
     {
-        if (request.ContentLength is not > 0 or > 20971520) return Results.StatusCode(413);
+        string name;
+        try { (_, name) = HomeworkUpload.Validate(request); }
+        catch (ApiError error) { return Results.Json(new { code = error.Code, message = error.Message }, statusCode: error.Status); }
         var id = Guid.NewGuid().ToString("N");
         var path = Path.Combine(attachments, id);
         try
         {
             await using (var stream = File.Create(path))
+            {
                 await request.Body.CopyToAsync(stream, request.HttpContext.RequestAborted);
+                stream.Position = 0;
+                HomeworkUpload.CheckFormat(stream, name);
+            }
             return Results.Text(id);
+        }
+        catch (ApiError error)
+        {
+            File.Delete(path);
+            return Results.Json(new { code = error.Code, message = error.Message }, statusCode: error.Status);
         }
         catch { File.Delete(path); throw; }
     }

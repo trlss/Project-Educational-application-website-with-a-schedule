@@ -34,7 +34,7 @@ public record Settings(int MaxDaily = 4, int Gap = 4, int Overload = 5, int Late
 public record Delivery(string To, string Channel, string Text);
 public record Grade(string LessonId, string Student, string Value, string Comment, string? Presence = null);
 public record Assignment(string Group, string Author, string Title, DateTime DueAt, string Details, string Subject = "", int MaxPoints = 5, string Id = "", string AttachmentName = "", string AttachmentKey = "", bool NotifyGroup = false);
-public record HomeworkSubmission(string TaskId, string StudentEmail, string Answer, DateTime At, int? Points = null, string Feedback = "");
+public record HomeworkSubmission(string TaskId, string StudentEmail, string Answer, DateTime At, int? Points = null, string Feedback = "", string AttachmentName = "", string AttachmentKey = "");
 public record Pupil(string Group, string Name, string Subgroup);
 
 public record TeachingPermit(string Teacher, string Subject, DateOnly Start, DateOnly? End);

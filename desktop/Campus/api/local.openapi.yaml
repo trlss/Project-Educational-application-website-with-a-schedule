@@ -74,6 +74,11 @@ paths:
     post:
       operationId: uploadDesktopFile
       security: [{desktopKey: []}]
+      parameters:
+      - name: fileName
+        in: query
+        schema: {type: string, maxLength: 255}
+        description: Имя одного файла. С именем действует лимит 104857600 байт. Допустимы 7z, zip, png, jpg, jpeg, pdf, docx, xlsx, pptx и txt.
       requestBody:
         required: true
         content:
@@ -81,7 +86,8 @@ paths:
             schema: {type: string, format: binary}
       responses:
         '200': {description: Идентификатор файла}
-        '413': {description: Допустимо от 1 байта до 20 МБ}
+        '413': {description: Допустимо от 1 байта до 100 МБ с fileName}
+        '415': {description: Недопустимый формат файла}
   /desktop/files/{id}:
     get:
       operationId: downloadDesktopFile

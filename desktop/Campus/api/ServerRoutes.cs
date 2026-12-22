@@ -95,6 +95,54 @@ internal static class ServerRoutes
         }
         api.MapPost("/planning/preview",(HttpContext c,PlanRequest body)=>Plan(c,body,false));
         api.MapPost("/planning/apply",(HttpContext c,PlanRequest body)=>Plan(c,body,true));
+        api.MapGet("/planning/week-check", (HttpContext c, DateOnly date, string? source, string? group) =>
+        {
+            var store = Db(c);
+            if (store.User.Role is not ("dispatcher" or "director")) throw CollegeStore.Denied();
+            source ??= "live";
+            if (date.Year is < 1900 or > 2200 || source is not ("live" or "draft"))
+                throw CollegeStore.Invalid();
+            var db = store.Read();
+            var monday = Schedule.Monday(date);
+            var lessons = (source == "live" ? db.Live : db.Draft)
+                .Where(l => l.Active && Schedule.Week(l.Day, monday)).ToList();
+            var duplicates = lessons.GroupBy(l => l.Id).Where(g => g.Count() > 1)
+                .Select(g => g.Key).ToHashSet();
+            var schedule = new Schedule(db);
+            group = string.IsNullOrWhiteSpace(group) ? "Все" : group.Trim();
+            var conflicts = new List<object>();
+            foreach (var lesson in lessons.Where(l => Schedule.Applies(group, l.Group)))
+            {
+                c.RequestAborted.ThrowIfCancellationRequested();
+                var issues = schedule.Check(lesson, lessons);
+                if (duplicates.Contains(lesson.Id)) issues.Add("Повтор идентификатора занятия");
+                if (issues.Count > 0) conflicts.Add(new { lesson, issues = issues.Distinct().ToArray() });
+            }
+            return Results.Ok(new { monday, source, checkedLessons = lessons.Count, conflicts });
+        });
+        api.MapGet("/planning/compare", (HttpContext c, DateOnly date, string? group) =>
+        {
+            var store = Db(c);
+            if (store.User.Role is not ("dispatcher" or "director")) throw CollegeStore.Denied();
+            if (date.Year is < 1900 or > 2200) throw CollegeStore.Invalid();
+            if (c.Request.Headers.ContainsKey("If-Match") && c.Request.Headers.IfMatch.ToString() != store.Revision)
+                throw new ApiError(412, "stale", "Обновите черновик.");
+            var db = store.Read();
+            group = string.IsNullOrWhiteSpace(group) ? "Все" : group.Trim();
+            var monday = Schedule.Monday(date);
+            var schedule = new Schedule(db);
+            if (db.Draft.Select(l => l.Id).Distinct().Count() != db.Draft.Count)
+                throw new ApiError(409, "schedule", "В черновике повторяются идентификаторы занятий.");
+            var variants = Enumerable.Range(-1, 6).Select(day =>
+            {
+                c.RequestAborted.ThrowIfCancellationRequested();
+                var request = new PlanRequest("build", monday, 1, group, day);
+                var result = schedule.Preview(request, c.RequestAborted);
+                return new { request, result, acceptable = result.Issues.Count == 0 && result.After <= result.Before };
+            }).OrderByDescending(v => v.acceptable).ThenBy(v => v.result.Issues.Count)
+                .ThenBy(v => v.result.After).ThenBy(v => v.result.Changes.Count).ToArray();
+            return Results.Ok(new { monday, group, variants });
+        });
         api.MapGet("/desktop/college",(HttpContext c)=>Db(c).Read());
         api.MapGet("/desktop/guest",(HttpContext c)=>{
             var db=Db(c).Read();
@@ -110,16 +158,22 @@ internal static class ServerRoutes
         });
         api.MapPost("/desktop/files",async (HttpContext c, CancellationToken ct)=>{
             var db=Db(c);
-            if(db.User.Role is not ("teacher" or "dispatcher")) throw CollegeStore.Denied();
-            if(c.Request.ContentLength is null or <=0 or >20971520) throw new ApiError(413,"size","До 20 МБ.");
-            using var buffer=new MemoryStream();
-            await c.Request.Body.CopyToAsync(buffer,ct);
-            var id=(Guid)db.Scalar("insert into api_files(owner_id,content) values($1,$2) returning id",db.User.Id,buffer.ToArray())!;
+            if(db.User.Role is not ("teacher" or "dispatcher" or "student")) throw CollegeStore.Denied();
+            var (length,name) = HomeworkUpload.Validate(c.Request);
+            if (db.User.Role == "student" && name.Length == 0)
+                throw new ApiError(400,"file_name","Укажите имя файла в параметре fileName.");
+            var content = new byte[length];
+            await c.Request.Body.ReadExactlyAsync(content, ct);
+            using (var file = new MemoryStream(content, writable: false))
+                HomeworkUpload.CheckFormat(file, name);
+            var id=(Guid)db.Scalar("insert into api_files(owner_id,content,file_name) values($1,$2,$3) returning id",db.User.Id,content,name)!;
             return Results.Text(id.ToString("N"));
-        });
+        }).RequireRateLimiting("homework-upload");
         api.MapGet("/desktop/files/{id:guid}",(HttpContext c,Guid id)=>{
             var db=Db(c);
-            if(!db.Tasks().Any(a=>a.AttachmentKey==id.ToString("N"))) throw CollegeStore.Denied();
+            var key = id.ToString("N");
+            if(!db.Tasks().Any(a=>a.AttachmentKey==key) && !db.Answers().Any(a=>a.AttachmentKey==key))
+                throw CollegeStore.Denied();
             return Results.File((byte[])(db.Scalar("select content from api_files where id=$1",id)??throw CollegeStore.Missing()),"application/octet-stream");
         });
         api.MapGet("/departments",(HttpContext c)=>Departments(Db(c)));
@@ -150,10 +204,41 @@ internal static class ServerRoutes
         }).ToArray());
         api.MapGet("/me/submissions",(HttpContext c)=>Db(c).Answers().Select(s=>new
         {
-            s.TaskId,s.StudentEmail,s.Answer,at=Offset(s.At),s.Points,s.Feedback
+            s.TaskId,s.StudentEmail,s.Answer,at=Offset(s.At),s.Points,s.Feedback,s.AttachmentName,s.AttachmentKey
         }).ToArray());
         api.MapPost("/me/assignments/{id:guid}/submit",(HttpContext c,Guid id,AnswerBody body)=>{
-            Db(c).Submit(id,body.Answer);return Results.NoContent();
+            Db(c).Submit(id,body.Answer,body.AttachmentKey);return Results.NoContent();
+        });
+        api.MapGet("/teacher/lessons/{lessonId:guid}/journal", (HttpContext c, Guid lessonId) =>
+            Db(c).TeacherJournal(lessonId));
+        api.MapPut("/teacher/lessons/{lessonId:guid}/students/{studentId:guid}/grade",
+            (HttpContext c, Guid lessonId, Guid studentId, TeacherMarkBody body) =>
+            {
+                Db(c).SetTeacherMark(lessonId, studentId, body.Value, body.Comment, attendance: false);
+                return Results.NoContent();
+            });
+        api.MapPut("/teacher/lessons/{lessonId:guid}/students/{studentId:guid}/attendance",
+            (HttpContext c, Guid lessonId, Guid studentId, TeacherMarkBody body) =>
+            {
+                Db(c).SetTeacherMark(lessonId, studentId, body.Value, body.Comment, attendance: true);
+                return Results.NoContent();
+            });
+        api.MapPost("/teacher/assignments", (HttpContext c, TeacherAssignmentBody body) =>
+        {
+            if (body.DueAt is not DateTimeOffset dueAt) throw CollegeStore.Invalid();
+            Guid? attachmentKey = null;
+            if (!string.IsNullOrEmpty(body.AttachmentKey))
+            {
+                if (!Guid.TryParse(body.AttachmentKey, out var key)) throw CollegeStore.Invalid();
+                attachmentKey = key;
+            }
+            var a = Db(c).CreateTeacherAssignment(body.Group, body.Subject, body.Title, body.Details,
+                dueAt, body.MaxPoints, body.NotifyGroup, attachmentKey, body.AttachmentName);
+            return Results.Json(new
+            {
+                a.Id, a.Group, a.Author, a.Title, a.Details, a.Subject, dueAt = Offset(a.DueAt),
+                a.MaxPoints, a.AttachmentName, a.AttachmentKey
+            }, statusCode: 201);
         });
         api.MapGet("/me/grades",(HttpContext c)=>{
             var db=Db(c);
@@ -164,7 +249,11 @@ internal static class ServerRoutes
         MapEvents(api);
     }
     record CuratorMessage(string Text);
-    record AnswerBody(string Answer);
+    record AnswerBody(string? Answer, string? AttachmentKey);
+    record TeacherMarkBody(string? Value, string? Comment);
+    record TeacherAssignmentBody(string? Group, string? Subject, string? Title, string? Details,
+        DateTimeOffset? DueAt, int MaxPoints = 5, bool NotifyGroup = false,
+        string? AttachmentKey = null, string? AttachmentName = null);
     static List<Department> Departments(CollegeStore db)=>db.Rows<Department>("select id,name,description from departments order by code");
     static DateTimeOffset Offset(DateTime value)=>new(DateTime.SpecifyKind(value,DateTimeKind.Unspecified),TimeSpan.FromHours(3));
     static void Dates(DateOnly? from,DateOnly? to)

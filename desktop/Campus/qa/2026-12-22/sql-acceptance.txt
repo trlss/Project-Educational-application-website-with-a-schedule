@@ -1,0 +1,9 @@
+BEGIN
+SET
+DO
+ acceptance
+------------
+ PASS
+(1 row)
+
+ROLLBACK

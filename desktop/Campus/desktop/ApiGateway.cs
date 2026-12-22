@@ -37,7 +37,7 @@ sealed class ApiGateway : IDisposable
                 BaseAddress = Environment.GetCommandLineArgs().Contains("--postgres-local")
                     ? new Uri("http://127.0.0.1:5080/api/v1/desktop/")
                     : new Uri("https://projdnev-api.duckdns.org/api/v1/desktop/"),
-                Timeout = TimeSpan.FromSeconds(40)
+                Timeout = Timeout.InfiniteTimeSpan
             };
             return;
         }
@@ -48,7 +48,7 @@ sealed class ApiGateway : IDisposable
         client = new HttpClient(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false })
         {
             BaseAddress = new Uri($"http://127.0.0.1:{port}/api/v1/desktop/"),
-            Timeout = TimeSpan.FromSeconds(6)
+            Timeout = Timeout.InfiniteTimeSpan
         };
         var executable = Path.Combine(AppContext.BaseDirectory, "server", "Campus.Api.exe");
         if (!Ready(testing) && !testing && File.Exists(executable))
@@ -73,7 +73,8 @@ sealed class ApiGateway : IDisposable
     {
         try
         {
-            using var response = client.GetAsync("status").GetAwaiter().GetResult();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+            using var response = client.GetAsync("status", timeout.Token).GetAwaiter().GetResult();
             if (!response.IsSuccessStatusCode) return false;
             using var json = JsonDocument.Parse(response.Content.ReadAsStream());
             return json.RootElement.TryGetProperty("testing", out var flag) && flag.GetBoolean() == testing;
@@ -87,7 +88,10 @@ sealed class ApiGateway : IDisposable
         if (method == HttpMethod.Put || route.StartsWith("../planning/")) request.Headers.Add("If-Match", revision);
         try
         {
-            var response = client.SendAsync(request).GetAwaiter().GetResult();
+            var duration = route.StartsWith("files", StringComparison.Ordinal)
+                ? TimeSpan.FromMinutes(5) : TimeSpan.FromSeconds(Remote ? 40 : 6);
+            using var timeout = new CancellationTokenSource(duration);
+            var response = client.SendAsync(request, timeout.Token).GetAwaiter().GetResult();
             if (response.IsSuccessStatusCode || route.EndsWith("login") && response.StatusCode == HttpStatusCode.Unauthorized)
                 return response;
             if (response.StatusCode == HttpStatusCode.Conflict)
@@ -110,7 +114,8 @@ sealed class ApiGateway : IDisposable
                 HttpStatusCode.NotFound when route.EndsWith("curator-messages") => "У группы нет назначенного куратора.",
                 HttpStatusCode.Forbidden => "Недостаточно прав для этой операции.",
                 HttpStatusCode.PreconditionFailed => "Журнал уже изменён. Обновите данные клавишей F5.",
-                HttpStatusCode.RequestEntityTooLarge => "Допустимый размер файла — от 1 байта до 20 МБ.",
+                HttpStatusCode.RequestEntityTooLarge => HomeworkFile.SizeMessage,
+                HttpStatusCode.UnsupportedMediaType => "Формат файла не поддерживается или не соответствует расширению. " + HomeworkFile.FormatMessage,
                 _ => $"Ошибка API · HTTP {(int)response.StatusCode}. Проверьте сервер и нажмите F5."
             });
         }
@@ -156,9 +161,13 @@ sealed class ApiGateway : IDisposable
     }
     public string Upload(string path)
     {
-        using var content = new StreamContent(File.OpenRead(path));
+        var name = Path.GetFileName(path);
+        if (!HomeworkFile.Allowed(name)) throw new GatewayException(HomeworkFile.FormatMessage);
+        using var file = File.OpenRead(path);
+        if (file.Length is < 1 or > HomeworkFile.MaxBytes) throw new GatewayException(HomeworkFile.SizeMessage);
+        using var content = new StreamContent(file);
         content.Headers.ContentType = new("application/octet-stream");
-        using var response = Send(HttpMethod.Post, "files", content);
+        using var response = Send(HttpMethod.Post, "files?fileName=" + Uri.EscapeDataString(name), content);
         return response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
     }
     public byte[] Download(string id)

@@ -83,8 +83,10 @@ internal sealed partial class CollegeStore(NpgsqlConnection connection)
         """,Staff,User.Id,User.Cohort);
     public List<HomeworkSubmission> Answers() => Rows<HomeworkSubmission>("""
         select a.id::text taskid,u.email studentemail,coalesce(b.answer,'') answer,
-        b.submitted_at at time zone 'Europe/Moscow' as "at",b.points,b.feedback
+        b.submitted_at at time zone 'Europe/Moscow' as "at",b.points,b.feedback,
+        coalesce(f.file_name,'') attachmentname,coalesce(replace(b.attachment_id::text,'-',''),'') attachmentkey
         from assignment_submissions b join assignments a on a.id=b.assignment_id join users u on u.id=b.student_id
+        left join api_files f on f.id=b.attachment_id
         where a.status='published' and ($1 or a.author_id=$2 or u.email=$3)
         """,Staff,User.Id,Pupil);
     public List<Grade> Marks() => Rows<Grade>("""

@@ -70,12 +70,12 @@ public partial class MainWindow
             White, 14, Line, 15).MarginOf(0, 0, 0, 8);
     }
 
-    void SaveHomeworkAttachment(Assignment task)
+    void SaveHomeworkAttachment(string name, string key)
     {
-        if (!Guid.TryParseExact(task.AttachmentKey, "N", out _)) return;
-        var picker = new Microsoft.Win32.SaveFileDialog { FileName = Path.GetFileName(task.AttachmentName), AddExtension = false };
+        if (!Guid.TryParseExact(key, "N", out _)) return;
+        var picker = new Microsoft.Win32.SaveFileDialog { FileName = Path.GetFileName(name), AddExtension = false };
         if (picker.ShowDialog(this) != true) return;
-        try { File.WriteAllBytes(picker.FileName, gateway.Download(task.AttachmentKey)); Say("Файл сохранён"); }
+        try { File.WriteAllBytes(picker.FileName, gateway.Download(key)); Say("Файл сохранён"); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Say("Не удалось сохранить файл"); }
     }
 
@@ -86,7 +86,8 @@ public partial class MainWindow
             Row(Metric("Группа", task.Group), Metric("Сдать до", task.DueAt.ToString("dd.MM HH:mm")), Metric("Макс. балл", task.MaxPoints.ToString())),
             Gap(14), Card(V(T("Описание задания", 16, Ink, 800), Gap(7), T(task.Details))), Gap(14));
         if (task.AttachmentName.Length > 0)
-            body.Children.Add(Soft("Скачать · " + task.AttachmentName, () => SaveHomeworkAttachment(task), Download).MarginOf(0, 0, 0, 12));
+            body.Children.Add(Soft("Скачать · " + task.AttachmentName,
+                () => SaveHomeworkAttachment(task.AttachmentName, task.AttachmentKey), Download).MarginOf(0, 0, 0, 12));
         if (Learner)
         {
             var existing = Submission(task);
@@ -96,12 +97,36 @@ public partial class MainWindow
             answer.AcceptsReturn = true; answer.TextWrapping = TextWrapping.Wrap; answer.MinHeight = 105;
             answer.IsReadOnly = me.Role != "Студент" || existing?.Points != null;
             if (existing != null || me.Role == "Студент") body.Children.Add(Field("Ответ", answer));
+            if (existing is { AttachmentName.Length: > 0 })
+                body.Children.Add(Soft("Скачать · " + existing.AttachmentName,
+                    () => SaveHomeworkAttachment(existing.AttachmentName, existing.AttachmentKey), Download));
+            string? selectedAnswerFile = null;
+            var answerFileLabel = T("", 13, Muted);
+            if (!answer.IsReadOnly)
+                body.Children.Add(Between(answerFileLabel, Soft("Выбрать файл", () =>
+                {
+                    var picker = new Microsoft.Win32.OpenFileDialog { CheckFileExists = true };
+                    if (picker.ShowDialog(this) != true) return;
+                    selectedAnswerFile = picker.FileName;
+                    answerFileLabel.Text = picker.SafeFileName;
+                })).MarginOf(0, 0, 0, 10));
             if (!answer.IsReadOnly)
                 body.Children.Add(Btn(existing == null ? "Сдать задание" : "Обновить ответ", () =>
                 {
-                    if (answer.Text.Trim().Length == 0) { Say("Введите ответ"); return; }
+                    var key = existing?.AttachmentKey ?? "";
+                    var name = existing?.AttachmentName ?? "";
+                    if (selectedAnswerFile != null)
+                    {
+                        try { key = gateway.Upload(selectedAnswerFile); }
+                        catch (GatewayException ex) { Say(ex.Message); return; }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                        { Say("Не удалось прочитать файл"); return; }
+                        name = Path.GetFileName(selectedAnswerFile);
+                    }
+                    if (answer.Text.Trim().Length == 0 && key.Length == 0) { Say("Введите ответ или выберите файл"); return; }
                     if (existing != null) db.Submissions.Remove(existing);
-                    db.Submissions.Add(new(TaskKey(task), me.Email, answer.Text.Trim(), DateTime.Now));
+                    db.Submissions.Add(new(TaskKey(task), me.Email, answer.Text.Trim(), DateTime.Now,
+                        AttachmentName: name, AttachmentKey: key));
                     Save("Сдано задание · " + task.Title); Dismiss(); Render(); Say("Ответ сохранён");
                 }));
         }
@@ -132,8 +157,12 @@ public partial class MainWindow
         var feedback = Entry(answer.Feedback);
         feedback.AcceptsReturn = true; feedback.TextWrapping = TextWrapping.Wrap; feedback.MinHeight = 85;
         var error = T("", 13, Red);
+        var response = V(T("Ответ студента", 15, Ink, 800), T(answer.Answer));
+        if (answer.AttachmentName.Length > 0)
+            response.Children.Add(Soft("Скачать · " + answer.AttachmentName,
+                () => SaveHomeworkAttachment(answer.AttachmentName, answer.AttachmentKey), Download));
         Modal("Проверка задания", V(T(task.Title, 20, Ink, 800), T(name, 14, Muted), Gap(12),
-            Card(V(T("Ответ студента", 15, Ink, 800), T(answer.Answer))), Gap(15),
+            Card(response), Gap(15),
             Field($"Оценка · от 0 до {task.MaxPoints}", points), Field("Комментарий для студента", feedback), error, Gap(8),
             Btn("Сохранить оценку", () =>
             {
@@ -186,6 +215,7 @@ public partial class MainWindow
                 {
                     attachmentName = Path.GetFileName(selectedFile);
                     try { attachmentKey = gateway.Upload(selectedFile); }
+                    catch (GatewayException ex) { error.Text = ex.Message; return; }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     { error.Text = "Не удалось прикрепить файл. Выберите доступный файл."; return; }
                 }

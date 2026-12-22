@@ -12,7 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Npgsql" Version="10.0.2" />
-    <Compile Include="$(ClientSources)/Models.cs;$(ClientSources)/Schedule.cs;$(ClientSources)/Planner.cs" LinkBase="Shared" />
+    <Compile Include="$(ClientSources)/Models.cs;$(ClientSources)/Schedule.cs;$(ClientSources)/Planner.cs;$(ClientSources)/HomeworkFile.cs" LinkBase="Shared" />
     <Content Include="openapi.yaml;local.openapi.yaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

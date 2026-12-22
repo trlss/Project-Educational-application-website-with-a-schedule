@@ -8,8 +8,17 @@ builder.Services.AddResponseCompression(o=>o.EnableForHttps=true);
 builder.Services.AddRateLimiter(o=>{
     o.RejectionStatusCode=429;
     o.AddFixedWindowLimiter("login",l=>{l.PermitLimit=50;l.Window=TimeSpan.FromMinutes(1);});
+    o.AddConcurrencyLimiter("homework-upload", l=>{l.PermitLimit=2;l.QueueLimit=0;});
 });
 var app=builder.Build();
+app.MapGet("/", () => new
+{
+    name = "Campus API",
+    version = "1.0",
+    status = "running",
+    health = "/health",
+    documentation = "/api/v1/openapi.yaml"
+});
 if(builder.Configuration.GetConnectionString("Campus") is string pg)
 {
     ServerRoutes.Map(app,pg);

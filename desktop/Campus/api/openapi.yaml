@@ -16,6 +16,157 @@ tags:
 security:
 - bearerAuth: []
 paths:
+  /teacher/lessons/{lessonId}/journal:
+    get:
+      operationId: getTeacherLessonJournal
+      summary: Получить состав занятия и текущие отметки
+      description: Доступно преподавателю этого занятия. Для подгруппы возвращаются только её студенты.
+      parameters:
+      - {$ref: '#/components/parameters/TeacherLessonId'}
+      responses:
+        '200':
+          description: Журнал занятия
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/TeacherJournalStudent'}
+        '401': {description: Требуется вход}
+        '403': {description: Требуется роль преподавателя}
+        '404': {description: Занятие недоступно}
+  /teacher/lessons/{lessonId}/students/{studentId}/grade:
+    put:
+      operationId: setTeacherLessonGrade
+      summary: Выставить или убрать оценку за занятие
+      parameters:
+      - {$ref: '#/components/parameters/TeacherLessonId'}
+      - {$ref: '#/components/parameters/TeacherStudentId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value]
+              properties:
+                value: {type: string, enum: ['2', '3', '4', '5', Зачёт, Незачёт, '—']}
+                comment: {type: string, maxLength: 2000, nullable: true}
+      responses:
+        '204': {description: Оценка сохранена. Значение «—» убирает оценку.}
+        '400': {description: Неверное значение}
+        '401': {description: Требуется вход}
+        '403': {description: Требуется роль преподавателя}
+        '404': {description: Занятие или студент недоступны}
+        '409': {description: Занятие ещё не началось либо обнаружено несколько оценок за занятие}
+  /teacher/lessons/{lessonId}/students/{studentId}/attendance:
+    put:
+      operationId: setTeacherLessonAttendance
+      summary: Выставить или убрать посещаемость
+      parameters:
+      - {$ref: '#/components/parameters/TeacherLessonId'}
+      - {$ref: '#/components/parameters/TeacherStudentId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value]
+              properties:
+                value: {type: string, enum: [Пришёл, Опоздал, Не пришёл, Уважительная, '—']}
+                comment: {type: string, maxLength: 2000, nullable: true}
+      responses:
+        '204': {description: Посещаемость сохранена. Значение «—» убирает отметку.}
+        '400': {description: Неверное значение}
+        '401': {description: Требуется вход}
+        '403': {description: Требуется роль преподавателя}
+        '404': {description: Занятие или студент недоступны}
+        '409': {description: Занятие ещё не началось}
+  /teacher/assignments:
+    post:
+      operationId: createTeacherAssignment
+      summary: Создать и опубликовать домашнее задание
+      description: Группа и предмет должны присутствовать в расписании преподавателя. Для вложения сначала загрузи файл через POST /desktop/files.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TeacherAssignmentCreate'}
+      responses:
+        '201':
+          description: Опубликованное задание
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TeacherAssignmentCreated'}
+        '400': {description: Неверные параметры или срок сдачи прошёл}
+        '401': {description: Требуется вход}
+        '403': {description: 'Недостаточно прав на группу, предмет или вложение'}
+  /planning/week-check:
+    get:
+      operationId: checkPlanningWeek
+      summary: Проверить занятия опубликованной недели или черновика
+      description: Для диспетчера и завуча. Фильтр группы действует на выдачу. Конфликты проверяются по всем занятиям недели.
+      parameters:
+      - {name: date, in: query, required: true, schema: {type: string, format: date}}
+      - {name: source, in: query, schema: {type: string, enum: [live, draft], default: live}}
+      - {name: group, in: query, schema: {type: string, default: Все}}
+      responses:
+        '200':
+          description: Замечания по занятиям и ревизия расписания в ETag
+          headers:
+            ETag: {schema: {type: string}}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  monday: {type: string, format: date}
+                  source: {type: string, enum: [live, draft]}
+                  checkedLessons: {type: integer}
+                  conflicts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        lesson: {$ref: '#/components/schemas/PlanLesson'}
+                        issues: {type: array, items: {type: string}}
+        '400': {description: Неверные параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+  /planning/compare:
+    get:
+      operationId: comparePlanningVariants
+      summary: Сравнить пересчёт недели и отдельных будних дней
+      description: Для диспетчера и завуча. Все шесть вариантов рассчитываются на одной ревизии без записи.
+      parameters:
+      - {name: date, in: query, required: true, schema: {type: string, format: date}}
+      - {name: group, in: query, schema: {type: string, default: Все}}
+      - {name: If-Match, in: header, schema: {type: string}, description: ETag загруженного черновика}
+      responses:
+        '200':
+          description: Варианты в порядке пригодности, числа замечаний, итогового штрафа и числа изменений
+          headers:
+            ETag: {schema: {type: string}}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  monday: {type: string, format: date}
+                  group: {type: string}
+                  variants:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        request: {$ref: '#/components/schemas/PlanCommand'}
+                        result: {$ref: '#/components/schemas/PlanPreview'}
+                        acceptable: {type: boolean}
+        '400': {description: Неверные параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '409': {description: Конфликт в данных черновика}
+        '412': {description: Ревизия черновика устарела}
   /me/curator-messages:
     post:
       operationId: contactCurator
@@ -93,6 +244,11 @@ paths:
       operationId: uploadDesktopFile
       security:
       - bearerAuth: []
+      parameters:
+      - name: fileName
+        in: query
+        schema: {type: string, maxLength: 255}
+        description: Имя одного файла. С именем действует лимит 104857600 байт. Допустимы 7z, zip, png, jpg, jpeg, pdf, docx, xlsx, pptx и txt.
       requestBody:
         required: true
         content:
@@ -104,7 +260,8 @@ paths:
         '200':
           description: Идентификатор файла
         '413':
-          description: Допустимо от 1 байта до 20 МБ
+          description: Допустимо от 1 байта до 100 МБ с fileName
+        '415': {description: Недопустимый формат файла}
   /desktop/files/{id}:
     get:
       operationId: downloadDesktopFile
@@ -1093,11 +1250,51 @@ paths:
               start: '2026-12-21'
               weeks: 1
 components:
+  parameters:
+    TeacherLessonId:
+      {name: lessonId, in: path, required: true, schema: {type: string, format: uuid}}
+    TeacherStudentId:
+      {name: studentId, in: path, required: true, schema: {type: string, format: uuid}}
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
   schemas:
+    TeacherJournalStudent:
+      type: object
+      properties:
+        studentId: {type: string, format: uuid}
+        name: {type: string}
+        grade: {type: string, nullable: true}
+        gradeComment: {type: string}
+        attendance: {type: string, nullable: true}
+        attendanceComment: {type: string}
+    TeacherAssignmentCreate:
+      type: object
+      required: [group, subject, title, details, dueAt]
+      properties:
+        group: {type: string, maxLength: 120}
+        subject: {type: string, maxLength: 200}
+        title: {type: string, maxLength: 200}
+        details: {type: string, maxLength: 50000}
+        dueAt: {type: string, format: date-time}
+        maxPoints: {type: integer, minimum: 1, maximum: 100, default: 5}
+        notifyGroup: {type: boolean, default: false}
+        attachmentKey: {type: string, nullable: true, description: Идентификатор из POST /desktop/files}
+        attachmentName: {type: string, nullable: true, maxLength: 255}
+    TeacherAssignmentCreated:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        group: {type: string}
+        author: {type: string}
+        title: {type: string}
+        details: {type: string}
+        subject: {type: string}
+        dueAt: {type: string, format: date-time}
+        maxPoints: {type: integer}
+        attachmentKey: {type: string}
+        attachmentName: {type: string}
     Error:
       type: object
       properties:
@@ -1538,6 +1735,8 @@ components:
           nullable: true
         feedback:
           type: string
+        attachmentName: {type: string}
+        attachmentKey: {type: string}
       required:
       - taskId
       - studentEmail
@@ -1573,13 +1772,13 @@ components:
       - day
     Answer:
       type: object
+      description: Передай текст, идентификатор одного загруженного файла или оба поля. Запрос без нового файла сохраняет предыдущее вложение.
+      anyOf:
+      - required: [answer]
+      - required: [attachmentKey]
       properties:
-        answer:
-          type: string
-          minLength: 1
-          maxLength: 50000
-      required:
-      - answer
+        answer: {type: string, maxLength: 50000, nullable: true}
+        attachmentKey: {type: string, nullable: true, description: Идентификатор из POST /desktop/files}
     PlanCommand:
       type: object
       properties:

@@ -10,7 +10,7 @@
     },
     {
       "key": "email",
-      "value": "s3@example.test"
+      "value": ""
     },
     {
       "key": "password",
@@ -63,6 +63,41 @@
     {
       "key": "slot",
       "value": "2"
+    },
+    {
+      "key": "studentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "teacherGroup",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "teacherSubject",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "assignmentDueAt",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "assignmentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "homeworkFileName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "homeworkAttachmentKey",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -737,6 +772,240 @@
               "raw": "{\"action\":\"move\",\"lessonId\":\"{{lessonId}}\",\"day\":\"{{week}}\",\"slot\":{{slot}}}"
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "Преподаватель — тестовый стенд",
+      "description": "Войди преподавателем перед запуском. Возьми lessonId и studentId из ответов API. Задай teacherGroup, teacherSubject и будущий assignmentDueAt. Для запросов записи укажи отдельный тестовый сервер в baseUrl.",
+      "item": [
+        {
+          "name": "Журнал занятия",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/teacher/lessons/{{lessonId}}/journal",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(200);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Сохранить оценку",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/teacher/lessons/{{lessonId}}/students/{{studentId}}/grade",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"5\",\n  \"comment\": \"Самостоятельная работа\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(204);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Сохранить посещаемость",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/teacher/lessons/{{lessonId}}/students/{{studentId}}/attendance",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"Опоздал\",\n  \"comment\": \"На 10 минут\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(204);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создать домашнее задание",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/teacher/assignments",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"group\": \"{{teacherGroup}}\",\n  \"subject\": \"{{teacherSubject}}\",\n  \"title\": \"Практическая работа\",\n  \"details\": \"Выполнить задания 1–3\",\n  \"dueAt\": \"{{assignmentDueAt}}\",\n  \"maxPoints\": 10,\n  \"notifyGroup\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(201);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Файлы ДЗ — тестовый стенд",
+      "description": "Укажи URL стенда с миграцией 07. Войди студентом. Выбери один файл в Body, укажи его имя в переменной homeworkFileName и ID доступного задания. Сначала загрузи файл, затем сдай его.",
+      "item": [
+        {
+          "name": "Загрузить один файл",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/desktop/files?fileName={{homeworkFileName}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": ""
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(200);",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"homeworkAttachmentKey\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Сдать загруженный файл",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/me/assignments/{{assignmentId}}/submit",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"attachmentKey\":\"{{homeworkAttachmentKey}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(204);"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

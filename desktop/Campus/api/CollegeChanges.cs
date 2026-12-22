@@ -33,17 +33,27 @@ internal sealed partial class CollegeStore
         if(values.Length!=7) throw Invalid();
         Execute("insert into api_settings values($1,$2::jsonb) on conflict(user_id) do update set options=excluded.options",User.Id,Serialize(values));
     }
-    public void Submit(Guid id,string answer)
+    public void Submit(Guid id, string? answer, string? attachmentKey = null)
     {
         if(User.Role!="student") throw Denied();
-        if(string.IsNullOrWhiteSpace(answer)||answer.Length>50000) throw Invalid();
+        answer = answer?.Trim() ?? "";
+        var attachment = Guid.Empty;
+        if (!string.IsNullOrEmpty(attachmentKey))
+        {
+            if (!Guid.TryParse(attachmentKey, out attachment) || attachment == Guid.Empty) throw Invalid();
+            if (Scalar("select 1 from api_files where id=$1 and owner_id=$2 and file_name<>''", attachment, User.Id) is null)
+                throw Denied();
+        }
+        if ((answer.Length == 0 && attachment == Guid.Empty) || answer.Length > 50000) throw Invalid();
         if(Execute("""
-            insert into assignment_submissions(assignment_id,student_id,submitted_at,attempt,answer,status)
-            select a.id,$1,now(),1,$2,'submitted' from assignments a join study_groups g on a.group_id=g.id
+            insert into assignment_submissions(assignment_id,student_id,submitted_at,attempt,answer,status,attachment_id)
+            select a.id,$1,now(),1,$2,'submitted',nullif($5,'00000000-0000-0000-0000-000000000000'::uuid)
+            from assignments a join study_groups g on a.group_id=g.id
             where a.id=$3 and a.status='published' and g.code=$4
-            on conflict(assignment_id,student_id,attempt) do update set answer=excluded.answer,submitted_at=now()
+            on conflict(assignment_id,student_id,attempt) do update set answer=excluded.answer,submitted_at=now(),
+                attachment_id=coalesce(excluded.attachment_id,assignment_submissions.attachment_id)
             where assignment_submissions.points is null
-            """,User.Id,answer,id,User.Cohort)!=1) throw Conflict();
+            """,User.Id,answer,id,User.Cohort,attachment)!=1) throw Conflict();
     }
     void Homework(College old,College next)
     {
@@ -52,26 +62,8 @@ internal sealed partial class CollegeStore
         {
             if(!(Teacher || User.Role=="dispatcher") || !Guid.TryParse(a.Id,out var id)) throw Denied();
             if(Teacher && !old.Live.Any(l=>l.Group==a.Group && l.Teacher==User.Name)) throw Denied();
-            if(a.DueAt < DateTime.UtcNow.AddHours(3) && !originals.ContainsKey(a.Id)) throw Invalid();
-            if(a.MaxPoints is <1 or >100 || string.IsNullOrWhiteSpace(a.Title) || string.IsNullOrWhiteSpace(a.Details)) throw Invalid();
             var previous=originals.GetValueOrDefault(a.Id);
-            if(a.AttachmentKey!="" && a.AttachmentKey!=previous?.AttachmentKey &&
-                (!Guid.TryParse(a.AttachmentKey,out var key) || Scalar("select 1 from api_files where id=$1 and owner_id=$2",key,User.Id)==null)) throw Denied();
-            if(previous!=null && (previous.Group!=a.Group || previous.MaxPoints!=a.MaxPoints) && old.Submissions.Any(s=>s.TaskId==a.Id)) throw Conflict();
-            if(previous==null)
-                Execute("""
-                    insert into assignments(id,author_id,group_id,title,details,due_at,status)
-                    values($1,$2,(select id from study_groups where code=$3),$4,$5,$6 at time zone 'Europe/Moscow','published')
-                    """,id,User.Id,a.Group,a.Title,a.Details,Moscow(a.DueAt));
-            Execute("""
-                update assignments set title=$1,details=$2,due_at=$3 at time zone 'Europe/Moscow',max_points=$4,
-                group_id=(select id from study_groups where code=$5),subject_label=$6,subject_id=(select id from subjects where title=$6 limit 1),
-                attachment_name=$7,attachment_key=$8 where id=$9
-                """,a.Title,a.Details,Moscow(a.DueAt),a.MaxPoints,a.Group,a.Subject,a.AttachmentName,a.AttachmentKey,id);
-            if(a.NotifyGroup) Execute("""
-                insert into notifications(recipient_id,category,title,body,created_at)
-                select id,'deadline',$1,$2,now() from api_people where cohort=$3 and role_code='student'
-                """,a.Title,a.Details,a.Group);
+            SaveAssignment(a,id,previous,old.Submissions.Any(s=>s.TaskId==a.Id));
         }
         foreach(var removed in old.Assignments.Where(a=>!next.Assignments.Any(t=>t.Id==a.Id)))
         {
@@ -84,7 +76,7 @@ internal sealed partial class CollegeStore
             if(User.Role=="student")
             {
                 if(s.StudentEmail!=User.Email || s.Points!=null) throw Denied();
-                Submit(Guid.Parse(task.Id),s.Answer);
+                Submit(Guid.Parse(task.Id),s.Answer,s.AttachmentKey);
             }
             else
             {
@@ -97,6 +89,41 @@ internal sealed partial class CollegeStore
                 Execute("insert into notifications(recipient_id,category,title,body,created_at) select id,'deadline','Задание проверено',$1,now() from users where email=$2",task.Title,s.StudentEmail);
             }
         }
+    }
+
+    void SaveAssignment(Assignment a, Guid id, Assignment? previous = null, bool hasSubmissions = false)
+    {
+        if(a.DueAt < DateTime.UtcNow.AddHours(3) && previous==null) throw Invalid();
+        if(a.MaxPoints is <1 or >100 || string.IsNullOrWhiteSpace(a.Title) || string.IsNullOrWhiteSpace(a.Details)) throw Invalid();
+        if (a.AttachmentKey != "" && (a.AttachmentKey != previous?.AttachmentKey || a.AttachmentName != previous?.AttachmentName))
+        {
+            if (!HomeworkFile.Allowed(a.AttachmentName))
+                throw new ApiError(415, "file_format", HomeworkFile.FormatMessage);
+            if (!Guid.TryParse(a.AttachmentKey, out var key) ||
+                Scalar("select file_name from api_files where id=$1 and owner_id=$2 and file_name in ('',$3)", key, User.Id, a.AttachmentName) is not string fileName)
+                throw Denied();
+            if (fileName.Length == 0)
+            {
+                var content = (byte[])Scalar("select content from api_files where id=$1", key)!;
+                using var file = new MemoryStream(content, writable: false);
+                HomeworkUpload.CheckFormat(file, a.AttachmentName);
+            }
+        }
+        if(previous!=null && (previous.Group!=a.Group || previous.MaxPoints!=a.MaxPoints) && hasSubmissions) throw Conflict();
+        if(previous==null)
+            Execute("""
+                insert into assignments(id,author_id,group_id,title,details,due_at,status)
+                values($1,$2,(select id from study_groups where code=$3),$4,$5,$6 at time zone 'Europe/Moscow','published')
+                """,id,User.Id,a.Group,a.Title,a.Details,Moscow(a.DueAt));
+        Execute("""
+            update assignments set title=$1,details=$2,due_at=$3 at time zone 'Europe/Moscow',max_points=$4,
+            group_id=(select id from study_groups where code=$5),subject_label=$6,subject_id=(select id from subjects where title=$6 limit 1),
+            attachment_name=$7,attachment_key=$8 where id=$9
+            """,a.Title,a.Details,Moscow(a.DueAt),a.MaxPoints,a.Group,a.Subject,a.AttachmentName,a.AttachmentKey,id);
+        if(a.NotifyGroup) Execute("""
+            insert into notifications(recipient_id,category,title,body,created_at)
+            select id,'deadline',$1,$2,now() from api_people where cohort=$3 and role_code='student'
+            """,a.Title,a.Details,a.Group);
     }
 
     void Journal(College old,College next)
