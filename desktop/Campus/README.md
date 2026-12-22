@@ -4,7 +4,7 @@
 
 ## Запуск
 
-- [Сетевой EXE](https://github.com/trlss/Project-Educational-application-website-with-a-schedule/releases/download/desktop-v1.1.0/Campus-Planner.exe) подключается к общему API. Нужна учётная запись колледжа или гостевой вход.
+- [Сетевой EXE](https://github.com/trlss/Project-Educational-application-website-with-a-schedule/releases/download/desktop-v1.1.0/Campus-Planner.exe) подключается к общему API. Актуальная сборка WPF называется `jornal_sw.exe`. Нужна учётная запись колледжа или гостевой вход.
 - [Локальная демонстрация](https://github.com/trlss/Project-Educational-application-website-with-a-schedule/releases/download/desktop-v1.1.0/Campus-Demo-win-x64.zip) запускается через Start-Demo.cmd после полной распаковки. Учебные данные хранятся отдельно. Нужен свободный порт 5080.
 - [Исходники для Windows](https://github.com/trlss/Project-Educational-application-website-with-a-schedule/releases/download/desktop-v1.1.0/Campus-Source.zip) содержат только проект из этой папки. В полном дереве команды встречаются имена каталогов с точкой на конце, которые Windows не поддерживает.
 

@@ -2,7 +2,7 @@
 
 По умолчанию клиент подключается к https://projdnev-api.duckdns.org/api/v1/. Используйте выданную почту и индивидуальный пароль. F5 обновляет данные. Для изолированного режима запустите локальный сервер в Development и добавьте аргумент --local клиенту.
 
-Десктопный клиент на C# и WPF для Windows x64. В сборку Campus.exe включён .NET 10. Для разработки откройте Campus.csproj в IDE с поддержкой .NET 10 и WPF. В каталоге исходников выполните `dotnet run --project Campus.csproj`. Внешние библиотеки — ClosedXML и PDFsharp-WPF. Шрифт Inter поставляется с лицензией в Inter-OFL.txt. В Design/Icons.xaml находятся геометрии из SVG команды. В Design/Illustrations.xaml — иллюстрации и декоративные слои из макетов Figma.
+Десктопный клиент на C# и WPF для Windows x64. В сборку jornal_sw.exe включён .NET 10. Для разработки откройте Campus.csproj в IDE с поддержкой .NET 10 и WPF. В каталоге исходников выполните `dotnet run --project Campus.csproj`. Внешние библиотеки — ClosedXML и PDFsharp-WPF. Шрифт Inter поставляется с лицензией в Inter-OFL.txt. В Design/Icons.xaml находятся геометрии из SVG команды. В Design/Illustrations.xaml — иллюстрации и декоративные слои из макетов Figma.
 
 ## Как посмотреть локальную демонстрацию с --local
 

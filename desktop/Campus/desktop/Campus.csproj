@@ -6,7 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Campus.ico</ApplicationIcon>
-    <AssemblyName>Campus</AssemblyName>
+    <AssemblyName>jornal_sw</AssemblyName>
+    <Product>jornal_sw</Product>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.0" />

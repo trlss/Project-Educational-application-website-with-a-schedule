@@ -40,8 +40,8 @@ public partial class MainWindow : Window
         try
         {
             gateway = new ApiGateway(qa);
-            Title = !gateway.Remote ? "Кампус · Локальный API" :
-                Environment.GetCommandLineArgs().Contains("--postgres-local") ? "Кампус · Локальный PostgreSQL" : "Кампус · projdnev-api.duckdns.org";
+            Title = !gateway.Remote ? "jornal_sw · Локальный API" :
+                Environment.GetCommandLineArgs().Contains("--postgres-local") ? "jornal_sw · Локальный PostgreSQL" : "jornal_sw · projdnev-api.duckdns.org";
             db = gateway.Remote ? ApiGateway.Empty() : gateway.Load();
         }
         catch (Exception ex) when (ex is GatewayException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or System.ComponentModel.Win32Exception)

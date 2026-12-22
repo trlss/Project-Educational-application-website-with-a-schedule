@@ -11,7 +11,7 @@
 
     $env:Campus__TestDirectory=Join-Path $PWD 'work/qa-01'
     dotnet build Campus.sln -c Release
-    dotnet desktop/bin/Release/net10.0-windows/Campus.dll --check
+    dotnet desktop/bin/Release/net10.0-windows/jornal_sw.dll --check
     Get-Content work/check/check.txt -Tail 8
 
 Ожидается PASS. Завершите API сочетанием Ctrl+C. В [screens](screens/) включены выбранные снимки. [check.txt](check.txt) фиксирует локальный прогон.

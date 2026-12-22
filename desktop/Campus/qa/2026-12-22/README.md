@@ -22,3 +22,5 @@
 ```powershell
 python qa/2026-12-22/stand.py . "C:/Program Files/PostgreSQL/15/bin"
 ```
+
+[Последующая проверка рабочего сервера и лимита 100 МБ](production-deployment.md).
