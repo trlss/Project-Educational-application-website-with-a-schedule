@@ -1,6 +1,6 @@
-# jornal_sw · Android
+# журналSW · Android
 
-**[Установить 6.6](day6/Delivery/jornal_sw-6.6.apk) · [Проект Android Studio](day6/Campus/) · [Скачать исходники ZIP](day6/Delivery/jornal_sw-6.6-source.zip) · [Проверки](day6/QA.md)**
+**[Установить 6.6](day6/Delivery/журналSW-6.6.apk) · [Проект Android Studio](day6/Campus/) · [Скачать исходники ZIP](day6/Delivery/журналSW-6.6-source.zip) · [Проверки](day6/QA.md)**
 
 Для просмотра публичной сборки выберите «Продолжить как гость». Рабочие реквизиты и адрес колледжа в публикацию не входят. Для подключения в Android Studio задайте свойство `campusOrigin` в пользовательском файле `~/.gradle/gradle.properties` и пересоберите приложение. Используйте адрес HTTPS, полученный от команды.
 

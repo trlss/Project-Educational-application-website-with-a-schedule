@@ -71,7 +71,7 @@ public class MainActivity extends ComponentActivity {
             @Override public boolean onJsConfirm(WebView v, String url, String message, JsResult result){
                 if (!url.startsWith("file:///android_asset/")) return false;
                 new android.app.AlertDialog.Builder(MainActivity.this)
-                    .setTitle("jornal_sw")
+                    .setTitle("журналSW")
                     .setMessage(message)
                     .setNegativeButton("Нет", (dialog, which) -> result.cancel())
                     .setPositiveButton("Да", (dialog, which) -> result.confirm())

@@ -142,7 +142,7 @@ final class CampusWindows {
                         var intent=new android.content.Intent(ctx,MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP|android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
                         var open=android.app.PendingIntent.getActivity(ctx,65,intent,android.app.PendingIntent.FLAG_IMMUTABLE);
                         var notice=new android.app.Notification.Builder(ctx,"updates")
-                            .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("jornal_sw")
+                            .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("журналSW")
                             .setContentText("Новое уведомление колледжа").setContentIntent(open).setAutoCancel(true).build();
                         if(android.os.Build.VERSION.SDK_INT<33||ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS")==android.content.pm.PackageManager.PERMISSION_GRANTED)
                             nm.notify(65,notice);
