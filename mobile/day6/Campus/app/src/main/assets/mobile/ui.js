@@ -183,7 +183,7 @@ selectLoginRole = function (r, i = 0) {
 };
 helpLogin = function () {
   modal(
-    "Вход в журналSW",
+    "Вход в JornalSW",
     card(
       "За паролем обратитесь к администратору. Восстановление по почте пока недоступно.",
     ),

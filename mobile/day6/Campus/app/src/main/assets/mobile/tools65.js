@@ -47,13 +47,13 @@ function serverExport(){
  buttons[0].onclick=()=>sheet(table,'Расписание');
  buttons[1].onclick=()=>{
    const clean=x=>String(x).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
-   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//журналSW//Android//RU'];
+   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JornalSW//Android//RU'];
    const iso=d=>d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
    for(const x of rows.filter(x=>x.status!=='cancelled')){
      const [a,b]=x[9].split('-').map(t=>iso(new Date(x[0]+'T'+t+':00+03:00')));
      lines.push('BEGIN:VEVENT','UID:'+x.lessonId+'@jornal_sw','DTSTAMP:'+iso(new Date()),'DTSTART:'+a,'DTEND:'+b,'SUMMARY:'+clean(x[3]),'LOCATION:'+clean(x[5]),'DESCRIPTION:'+clean(x[2]+' · '+x[4]),'END:VEVENT');
    }
-   download('журналSW.ics','text/calendar',encode([...lines,'END:VCALENDAR',''].join('\r\n')));
+   download('JornalSW.ics','text/calendar',encode([...lines,'END:VCALENDAR',''].join('\r\n')));
  };
  buttons[2].onclick=()=>College.printSchedule('<!doctype html><meta charset="utf-8"><style>table{border-collapse:collapse;font:12px sans-serif}td{padding:5px;border:1px solid #999}tr{break-inside:avoid}tr:first-child{font-weight:bold}</style><h2>Расписание · '+esc(rows[0][0])+'</h2><table>'+table.map(r=>'<tr>'+r.map(v=>'<td>'+esc(String(v||''))+'</td>').join('')+'</tr>').join('')+'</table>');
 }

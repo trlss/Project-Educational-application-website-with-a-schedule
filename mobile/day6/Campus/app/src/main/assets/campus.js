@@ -21,7 +21,7 @@ const icon = (k) =>
   shapes[k] +
   '"/></svg>';
 const logo =
-  '<div class="brand"><img src="campus-logo.png" alt="">журналSW</div>';
+  '<div class="brand"><img src="campus-logo.png" alt="">JornalSW</div>';
 const art =
   '<svg class=building viewBox="0 0 220 168"><circle cx="147" cy="64" r="59" fill="#ffffff15"/><path d="M20 90L116 43V175H20Z" fill="#16b6fb"/><path d="M116 43L181 70V175H116Z" fill="#0568b4"/><path d="M77 99L164 59V174H77Z" fill="#d6f4ff"/><path d="M164 59L220 88V174H164Z" fill="#65c6fc"/><path d="M124 44V11L160 23L124 34" fill="#bcf8df" stroke="#e5f8ff" stroke-width="2"/>' +
   [0, 1, 2]
@@ -152,7 +152,7 @@ function startLogin(r = choice, i = 0) {
     "<h1>Колледж в одном месте</h1><small>Пары, задания и события</small>" +
     art +
     "</section>" +
-    "<form id=signin class=paper><h2>Вход в журналSW</h2><small>Локальный деморежим</small>" +
+    "<form id=signin class=paper><h2>Вход в JornalSW</h2><small>Локальный деморежим</small>" +
     '<label>Профиль<select id="loginProfile" onchange="selectLoginRole(choice,this.selectedIndex)"></select></label>' +
     '<label>Учебная почта<input type=email required id=email autocomplete=off value="' +
     esc(demo()?.email || "") +
@@ -1032,13 +1032,13 @@ function eventCalendar(id) {
   const t = myEvents().find((x) => x.id === id);
   if (t)
     download(
-      "журналSW-event.ics",
+      "JornalSW-event.ics",
       "text/calendar",
       encode(
         [
           "BEGIN:VCALENDAR",
           "VERSION:2.0",
-          "PRODID:-//журналSW//Events//RU",
+          "PRODID:-//JornalSW//Events//RU",
           ...eventLines(t),
           "END:VCALENDAR",
           "",
