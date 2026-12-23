@@ -1,0 +1,15 @@
+#weekAudit {overflow-wrap:anywhere;min-width:0}
+#weekAudit label,#weekAudit strong {display:block;margin:10px 0}
+#weekAudit input,#weekAudit select,#weekAudit button {width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:5px 0;white-space:normal;height:auto;min-height:44px}
+#weekAudit summary {cursor:pointer;line-height:1.55}
+#weekAudit details,#weekAudit .auditBad,#weekAudit .auditGood {padding:13px;border-radius:16px;margin:10px 0}
+#weekAudit .auditBad {color:#972337;background:#fff0f2;border:1px solid #d84455}
+#weekAudit .auditBad p {color:inherit}
+#weekAudit .auditGood {color:#075e50;background:#e4f7f0}
+#weekAudit .auditNeutral {background:#fff3dc;color:#804a00}
+.auditDelta {border-top:1px solid currentColor;padding:10px 0;font-size:13px}
+#teacherPanel label{display:block;margin:12px 0}
+#teacherPanel input:not([type=checkbox]),#teacherPanel textarea,#teacherPanel select{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin-top:5px;padding:12px;border:1px solid #dce8f1;background:white;color:#0e2238;border-radius:14px;font:inherit}
+#teacherPanel form{margin:12px 0;padding:14px;border-radius:18px;background:#fff}
+#teacherPanel #teachStatus{position:sticky;bottom:80px;background:#eaf4fb;color:#123556;border-radius:14px;padding:10px}
+#teacherPanel #teachStatus:empty{display:none}

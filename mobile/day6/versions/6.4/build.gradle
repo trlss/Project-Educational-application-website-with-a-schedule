@@ -1,0 +1,50 @@
+plugins { id 'com.android.application' version '9.2.1' apply false }
+
+// Запуск того же интерфейса без AVD. Для Android используйте конфигурацию app.
+tasks.register("previewCollege") {
+    group = "application"
+    description = "Собрать APK и открыть интерфейс колледжа в Edge"
+    dependsOn(":app:assembleDebug")
+    def page = layout.projectDirectory.file("app/src/main/assets/index.html").asFile
+    doLast {
+        def edge = ["ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"]
+            .collect { System.getenv(it) }
+            .findAll { it != null }
+            .collect { new File(it, "Microsoft/Edge/Application/msedge.exe") }
+            .find { it.isFile() }
+        if (!edge) throw new GradleException("Не найден Microsoft Edge. Откройте " + page)
+        new ProcessBuilder(edge.absolutePath, "--app=" + page.toPath().toUri().toASCIIString(),
+                           "--window-size=450,850")
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+            .redirectError(ProcessBuilder.Redirect.DISCARD)
+            .start()
+        println("Открыт веб-интерфейс. Для установки APK на устройство запустите app.")
+    }
+}
+configurations { collegeRuntime }
+dependencies {
+    collegeRuntime 'org.nanohttpd:nanohttpd:2.3.1'
+    collegeRuntime 'com.google.code.gson:gson:2.11.0'
+}
+def serverDir = layout.buildDirectory.dir("collegeServer")
+tasks.register('compileCollegeServer', JavaCompile) {
+    source = files("app/src/main/java/ru/school/calendar/CollegeApi.java")
+    classpath = configurations.collegeRuntime
+    destinationDirectory = serverDir
+    options.encoding = "UTF-8"
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
+    options.release = 17
+}
+tasks.register('startCollegeServer') {
+    dependsOn('compileCollegeServer')
+    def cp = files(serverDir, configurations.collegeRuntime)
+    doLast {
+        def exe = new File(System.getProperty("java.home"), "bin/javaw.exe")
+        new ProcessBuilder(exe.absolutePath, "-cp", cp.asPath, "ru.school.calendar.CollegeApi")
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+            .redirectError(ProcessBuilder.Redirect.DISCARD).start()
+    }
+}
+tasks.named("previewCollege") { dependsOn("startCollegeServer") }
+
