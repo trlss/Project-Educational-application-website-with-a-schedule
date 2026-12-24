@@ -1,3 +1,4 @@
+
 <p align="center">
   <img src="mobile/day4/Campus/app/src/main/assets/campus-logo.png" alt="Логотип Кампус" width="88">
 </p>
