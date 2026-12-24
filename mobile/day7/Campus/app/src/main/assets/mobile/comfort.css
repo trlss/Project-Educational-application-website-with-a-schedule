@@ -1,0 +1,40 @@
+html{--screen66:100dvh}
+html body dialog[open]{max-width:95%;box-sizing:border-box;max-height:calc(var(--screen66) - 26px);overflow:auto}
+.comfort66{display:grid;gap:12px;padding:8px 0;overflow-wrap:anywhere;min-width:0}
+.comfort66 article{background:#edf6fb;color:#12304c;padding:16px;border-radius:18px}
+.comfort66 article strong{font-size:17px}
+.comfort66 p{margin:6px 0;line-height:1.45}
+.comfort66 .error66{color:#ae293d;background:#fff0f2;border-radius:12px;padding:10px}
+.comfort66 input{accent-color:#007ec1}
+.comfort66 input[type=range]{width:100%;padding:0;height:40px}
+.comfort66 label{display:flex;align-items:center;gap:10px;min-height:44px}
+.comfort66 input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
+.zoom66{display:flex;align-items:center;justify-content:space-between}
+.zoom66 button{width:46px;height:46px;border-radius:50%;font-size:22px;background:#d9effc;color:#0069ad}
+.zoom66 output{font-size:24px;font-weight:700}
+body .zoomEntry{margin:12px 0}
+.comfort66 button.wide,body .cta button{white-space:normal;height:auto;min-height:44px}
+html[data-compact=yes] body nav button{font-size:9px!important;white-space:normal;overflow-wrap:anywhere;line-height:11px;padding-inline:0}
+html[data-compact=yes] body .stats button{flex-direction:column;gap:2px}
+html[data-compact=yes] body main .scheduleTitle h1{font-size:19px!important}
+html[data-compact=yes] body .scheduleTitle + .weekbar{gap:4px;flex-wrap:wrap;height:auto}
+html[data-compact=yes] .weekbar .dateControl button{padding-inline:1px;font-size:11px}
+html[data-compact=yes] .weekbar .seg button{padding-inline:3px}
+html[data-compact=yes] body .chips{overflow-x:auto;max-width:100%}
+html[data-compact=yes] body .cta{gap:6px}
+html[data-compact=yes] body .cta button{padding:9px;min-width:0}
+html[data-compact=yes] body .profileHead h2{overflow-wrap:anywhere;font-size:18px}
+html[data-compact=yes] body h1{overflow-wrap:anywhere}
+#extra65{max-height:calc(var(--screen66)*.7)}
+@media(max-width:380px){
+ body .studyM .headM,body main .profileHead,body main .catalogTop,body main .catalog .catalogTop{margin-inline:-13px;padding-inline:13px}
+}
+html[data-compact=yes] body .quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html[data-compact=yes] body .quick button{min-width:0;width:100%;height:auto;min-height:74px;font-size:11px;white-space:normal}
+html[data-compact=yes] body .quick button i.symbol{width:32px;height:32px}
+html[data-compact=yes] body .catalog .feature{height:auto;min-height:132px}
+html[data-compact=yes] body .catalog .feature strong,html[data-compact=yes] body .catalog .feature small{white-space:normal;overflow-wrap:anywhere;max-width:100%;height:auto}
+html[data-compact=yes] body .weekbar{flex-wrap:wrap}
+html[data-compact=yes] body .weekbar .dateControl{min-width:118px}
+html[data-compact=yes] body .studyM .headM>div{min-width:0}
+@media(max-width:380px){body main .noticeTop{margin-inline:-13px;padding-inline:13px}}
