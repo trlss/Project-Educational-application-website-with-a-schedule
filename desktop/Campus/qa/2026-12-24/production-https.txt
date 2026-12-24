@@ -1,0 +1,3 @@
+PASS active curator: 25 students
+PASS HTTPS: PostgreSQL, OpenAPI, grade history, role restrictions, WPF and submissions
+PASS nginx long polling: 204 after 40.04s, Cache-Control: no-store

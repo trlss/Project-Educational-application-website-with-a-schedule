@@ -149,17 +149,37 @@ internal sealed partial class CollegeStore
             {
                 var student=Scalar("select id from api_people where name=$1 and cohort=$2 and role_code='student'",name,lesson.Group) ?? throw Denied();
                 var mark=next.Marks.Find(m=>m.Student==name && m.LessonId==id);
-                Execute("delete from grades where lesson_record_id=$1 and student_id=$2",record,student);
                 Execute("delete from attendance where lesson_record_id=$1 and student_id=$2",record,student);
-                if(mark==null) continue;
+                if(mark==null)
+                {
+                    SetLessonGrade(record, student, "—", "");
+                    continue;
+                }
                 if(mark.Value is not ("—" or "2" or "3" or "4" or "5" or "Зачёт" or "Незачёт") ||
                     mark.Presence is not (null or "—" or "Пришёл" or "Опоздал" or "Не пришёл" or "Уважительная")) throw Invalid();
                 var presence=mark.Presence switch { "Пришёл"=>"present","Не пришёл"=>"absent","Опоздал"=>"late","Уважительная"=>"excused",_=>null };
                 if(presence!=null) Execute("insert into attendance(lesson_record_id,student_id,status,note,marked_by_id) values($1,$2,$3,$4,$5)",record,student,presence,mark.Comment,User.Id);
-                if(mark.Value!="—") Execute("insert into grades(lesson_record_id,student_id,value,category,comment,graded_by_id,graded_at) values($1,$2,$3,'practice',$4,$5,now())",record,student,mark.Value.ToLowerInvariant(),mark.Comment,User.Id);
+                SetLessonGrade(record, student, mark.Value.ToLowerInvariant(), mark.Comment);
             }
             if(!next.Completed.Contains(id)) Execute("delete from lesson_records where id=$1",record);
         }
+    }
+
+    public void CreateEvent(Activity a)
+    {
+        if(!Teacher && User.Role!="dispatcher") throw Denied();
+        if(a.Minutes is <1 or >720 || a.Seats<1 || string.IsNullOrWhiteSpace(a.Title) || a.Start<=DateTime.UtcNow.AddHours(3)) throw Invalid();
+        var room=Scalar("select id from rooms where active and number=$1 and capacity>=$2",a.Room,a.Seats) ?? throw Invalid();
+        if(Scalar("""
+            select 1 from events where status='scheduled' and (room_id=$1 or speaker_id=$2 or (title=$5 and starts_at=$3 at time zone 'Europe/Moscow'))
+              and starts_at<$4 at time zone 'Europe/Moscow' and ends_at>$3 at time zone 'Europe/Moscow'
+            union all select 1 from live where status<>'cancelled' and (room_id=$1 or teacher_id=$2)
+              and begins<$4 at time zone 'Europe/Moscow' and finishes>$3 at time zone 'Europe/Moscow'
+            """,room,User.Id,Moscow(a.Start),Moscow(a.End),a.Title)!=null) throw Conflict();
+        Execute("""
+            insert into events(title,type,department_id,organizer_id,speaker_id,starts_at,ends_at,room_id,capacity,description,outcomes,audience,status)
+            values($1,$2,(select id from departments where name=$3),$4,$4,$5 at time zone 'Europe/Moscow',$6 at time zone 'Europe/Moscow',$7,$8,$9,'{}','{}','scheduled')
+            """,a.Title,a.Kind switch {"Мастер-класс"=>"masterclass","Лекция" or "Лекция-встреча"=>"talk","Консультация"=>"consultation",_=>"workshop"},a.Department,User.Id,Moscow(a.Start),Moscow(a.End),room,a.Seats,a.Description);
     }
 
     public Guid Book(Guid eventId,bool remind)
@@ -266,21 +286,7 @@ internal sealed partial class CollegeStore
         Homework(old,next);
         Journal(old,next);
         foreach(var a in next.Events.Where(a=>!old.Events.Any(e=>e.Id==a.Id)))
-        {
-            if(!Teacher && User.Role!="dispatcher") throw Denied();
-            if(a.Minutes is <1 or >720 || a.Seats<1 || string.IsNullOrWhiteSpace(a.Title) || a.Start<=DateTime.UtcNow.AddHours(3)) throw Invalid();
-            var room=Scalar("select id from rooms where active and number=$1 and capacity>=$2",a.Room,a.Seats) ?? throw Invalid();
-            if(Scalar("""
-                select 1 from events where status='scheduled' and (room_id=$1 or speaker_id=$2 or (title=$5 and starts_at=$3 at time zone 'Europe/Moscow'))
-                  and starts_at<$4 at time zone 'Europe/Moscow' and ends_at>$3 at time zone 'Europe/Moscow'
-                union all select 1 from live where status<>'cancelled' and (room_id=$1 or teacher_id=$2)
-                  and begins<$4 at time zone 'Europe/Moscow' and finishes>$3 at time zone 'Europe/Moscow'
-                """,room,User.Id,Moscow(a.Start),Moscow(a.End),a.Title)!=null) throw Conflict();
-            Execute("""
-                insert into events(title,type,department_id,organizer_id,speaker_id,starts_at,ends_at,room_id,capacity,description,outcomes,audience,status)
-                values($1,$2,(select id from departments where name=$3),$4,$4,$5 at time zone 'Europe/Moscow',$6 at time zone 'Europe/Moscow',$7,$8,$9,'{}','{}','scheduled')
-                """,a.Title,a.Kind switch {"Мастер-класс"=>"masterclass","Лекция" or "Лекция-встреча"=>"talk","Консультация"=>"consultation",_=>"workshop"},a.Department,User.Id,Moscow(a.Start),Moscow(a.End),room,a.Seats,a.Description);
-        }
+            CreateEvent(a);
         foreach(var ticket in next.Tickets.Where(t=>old.Tickets.All(x=>x.EventId!=t.EventId)))
             Book((Guid)(Scalar("select id from events where to_char(starts_at,'YYYYMMDDHH24MI')||'-'||title=$1",ticket.EventId)??throw Missing()),ticket.Remind);
         foreach(var ticket in old.Tickets.Where(t=>next.Tickets.All(x=>x.EventId!=t.EventId)))

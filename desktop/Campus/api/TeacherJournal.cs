@@ -90,29 +90,31 @@ internal sealed partial class CollegeStore
                     where (attendance.status,attendance.note) is distinct from (excluded.status,excluded.note)
                     """, record, studentId, status, note, User.Id);
         }
-        else
+        else SetLessonGrade(record, studentId, status, note);
+    }
+
+    void SetLessonGrade(object record, object studentId, string status, string note)
+    {
+        var ids = Rows<System.Text.Json.JsonElement>("""
+            select id from grades where lesson_record_id=$1 and student_id=$2
+                and assessment_id is null and assignment_id is null
+            limit 2
+            """, record, studentId);
+        if (ids.Count > 1) throw Conflict();
+        if (ids.Count == 1)
         {
-            var ids = Rows<System.Text.Json.JsonElement>("""
-                select id from grades where lesson_record_id=$1 and student_id=$2
-                    and assessment_id is null and assignment_id is null
-                limit 2
-                """, record, studentId);
-            if (ids.Count > 1) throw Conflict();
-            if (ids.Count == 1)
-            {
-                var id = ids[0].GetProperty("id").GetGuid();
-                if (value == "—") Execute("delete from grades where id=$1", id);
-                else Execute("""
-                    update grades set value=$1,comment=$2,graded_by_id=$3,graded_at=now()
-                    where id=$4 and (value,coalesce(comment,'')) is distinct from ($1,$2)
-                    """, status, note, User.Id, id);
-            }
-            else if (value != "—")
-                Execute("""
-                    insert into grades(lesson_record_id,student_id,value,category,comment,graded_by_id,graded_at)
-                    values($1,$2,$3,'practice',$4,$5,now())
-                    """, record, studentId, status, note, User.Id);
+            var id = ids[0].GetProperty("id").GetGuid();
+            if (status == "—") Execute("delete from grades where id=$1", id);
+            else Execute("""
+                update grades set value=$1,comment=$2,graded_by_id=$3,graded_at=now()
+                where id=$4 and (value,coalesce(comment,'')) is distinct from ($1,$2)
+                """, status, note, User.Id, id);
         }
+        else if (status != "—")
+            Execute("""
+                insert into grades(lesson_record_id,student_id,value,category,comment,graded_by_id,graded_at)
+                values($1,$2,$3,'practice',$4,$5,now())
+                """, record, studentId, status, note, User.Id);
     }
 
     public Assignment CreateTeacherAssignment(string? group, string? subject, string? title, string? details,

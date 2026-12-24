@@ -8,6 +8,7 @@ builder.Services.AddResponseCompression(o=>o.EnableForHttps=true);
 builder.Services.AddRateLimiter(o=>{
     o.RejectionStatusCode=429;
     o.AddFixedWindowLimiter("login",l=>{l.PermitLimit=50;l.Window=TimeSpan.FromMinutes(1);});
+    o.AddConcurrencyLimiter("mobile-push", l=>{l.PermitLimit=100;l.QueueLimit=0;});
     o.AddConcurrencyLimiter("homework-upload", l=>{l.PermitLimit=2;l.QueueLimit=0;});
 });
 var app=builder.Build();

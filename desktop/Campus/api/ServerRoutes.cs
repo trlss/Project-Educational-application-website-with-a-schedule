@@ -5,7 +5,7 @@ using Campus.Api;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
-internal static class ServerRoutes
+internal static partial class ServerRoutes
 {
     static CollegeStore Db(HttpContext c) => (CollegeStore)c.Items["db"]!;
     static IResult Error(int status,string code,string message) => Results.Json(new {code,message},statusCode:status);
@@ -40,6 +40,7 @@ internal static class ServerRoutes
                      path.StartsWith("/api/v1/events") && !path.EndsWith("bookings"))))
                     throw CollegeStore.Unauthorized();
                 if(write) db.Scalar("select revision from api_workspace where id=1 for update");
+                if(write) db.Scalar("select set_config('campus.actor',$1,true)",db.User.Id.ToString());
                 var result=await next(ctx);
                 if(write) db.Advance();
                 if(path=="/api/v1/desktop/college" || path.StartsWith("/api/v1/planning/")) c.Response.Headers.ETag=db.Revision;
@@ -247,6 +248,7 @@ internal static class ServerRoutes
                 subject=lessons.GetValueOrDefault(m.LessonId)?.Subject,day=lessons.GetValueOrDefault(m.LessonId)?.Day}).ToArray();
         });
         MapEvents(api);
+        MapMobile65(api,app,source);
     }
     record CuratorMessage(string Text);
     record AnswerBody(string? Answer, string? AttachmentKey);

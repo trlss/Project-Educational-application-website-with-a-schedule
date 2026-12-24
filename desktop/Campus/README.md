@@ -47,3 +47,13 @@
 ## Обновление от 22 декабря
 
 [Интеграция для мобильного клиента](mobile/README.md) · [Файлы ДЗ до 100 МБ](mobile/Homework-Files.md) · [Отчёт о проверке](qa/2026-12-22/README.md)
+
+
+## Итоговая поставка 6.5
+
+[Скачать jornal_sw.exe для Windows x64](https://github.com/trlss/Project-Educational-application-website-with-a-schedule/releases/download/jornal_sw-6.5-final/jornal_sw.exe) · [Полный архив исходников, клиента и отчётов](https://github.com/trlss/Project-Educational-application-website-with-a-schedule/releases/download/jornal_sw-6.5-final/jornal_sw-6.5-Final.zip)
+
+- [Запуск сервера](api/README.md) и [настройка PostgreSQL](database/README.md)
+- [OpenAPI](api/openapi.yaml), [мобильная интеграция](mobile/README.md) и [совместная проверка](mobile/VERIFY-6.5.md)
+- [Отчёт 6.5](qa/2026-12-24/RELEASE-REPORT.md) и [полный прогон](qa/2026-12-24/api-tests.json)
+- [Android 6.5 команды](../../mobile/day6/README.md)

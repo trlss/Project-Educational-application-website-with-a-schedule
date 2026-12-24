@@ -16,6 +16,133 @@ tags:
 security:
 - bearerAuth: []
 paths:
+  /mobile/features:
+    get:
+      operationId: mobileFeatures65
+      summary: Режимы текущего пользователя
+      responses:
+        '200':
+          description: Активная привязка к группе в роли куратора
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [curator]
+                properties:
+                  curator: {type: boolean}
+        '401': {description: Требуется вход}
+  /mobile/curator:
+    get:
+      operationId: mobileCurator65
+      summary: Успеваемость и пропуски в группах куратора
+      responses:
+        '200':
+          description: Активные студенты групп куратора
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    cohort: {type: string}
+                    student: {type: string}
+                    id: {type: string, format: uuid}
+                    marks: {type: integer}
+                    absent: {type: integer}
+                    grades: {type: string, nullable: true}
+        '401': {description: Требуется вход}
+        '403': {description: Нет действующей привязки к группе}
+  /mobile/history:
+    get:
+      operationId: mobileHistory65
+      summary: Последние 200 изменений оценок
+      description: История после миграции 08 для студента, связанного ребёнка или занятий текущего преподавателя.
+      responses:
+        '200':
+          description: История изменений
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    at: {type: string, format: date-time}
+                    old: {type: string, nullable: true}
+                    new: {type: string, nullable: true}
+                    actor: {type: string, nullable: true}
+                    student: {type: string}
+                    subject: {type: string, nullable: true}
+                    day: {type: string, format: date, nullable: true}
+        '401': {description: Требуется вход}
+  /mobile/review:
+    post:
+      operationId: mobileReview65
+      summary: Проверить актуальную сдачу домашнего задания
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [taskId, studentEmail, at, points]
+              properties:
+                taskId: {type: string, format: uuid}
+                studentEmail: {type: string}
+                at: {type: string, format: date-time, description: Точная дата сдачи из me/submissions}
+                points: {type: integer, minimum: 0}
+                feedback: {type: string, nullable: true, maxLength: 2000}
+      responses:
+        '204': {description: Балл и отзыв сохранены}
+        '400': {description: Некорректные данные}
+        '401': {description: Требуется вход}
+        '403': {description: Проверять может автор задания}
+        '409': {description: Сдача изменилась или оценка недопустима}
+  /mobile/event:
+    post:
+      operationId: mobileEvent65
+      summary: Создать событие преподавателя
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, kind, department, start, minutes, room, seats, description]
+              properties:
+                title: {type: string, maxLength: 160}
+                kind: {type: string}
+                department: {type: string}
+                start: {type: string, description: Московские дата и время без смещения и Z}
+                minutes: {type: integer, minimum: 1, maximum: 720}
+                room: {type: string}
+                seats: {type: integer, minimum: 1}
+                description: {type: string, maxLength: 3000}
+      responses:
+        '201': {description: Событие опубликовано}
+        '400': {description: Некорректные данные}
+        '401': {description: Требуется вход}
+        '403': {description: Требуется роль преподавателя}
+        '409': {description: Конфликт времени или аудитории}
+  /mobile/push:
+    get:
+      operationId: mobilePush65
+      summary: Ожидать сигнал о новом уведомлении до 40 секунд
+      description: После 200 обнови уведомления через GET /me/notifications. После 204 начни новое ожидание.
+      responses:
+        '200':
+          description: Доступно новое уведомление
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  changed: {type: boolean}
+        '204': {description: Таймаут без новых уведомлений}
+        '401': {description: Недействительный токен}
+        '403': {description: Требуется вход}
+        '429': {description: Слишком много ожидающих запросов}
   /teacher/lessons/{lessonId}/journal:
     get:
       operationId: getTeacherLessonJournal
